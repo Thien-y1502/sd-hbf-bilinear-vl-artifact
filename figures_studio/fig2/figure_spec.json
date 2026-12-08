@@ -1,0 +1,9 @@
+{
+  "figure_id": "fig2",
+  "title": "Exchange Geometry, Quotient Sign Collapse, and Data-Split Boundary",
+  "palette": "Okabe-Ito",
+  "source_sha256": "a9d3571e946e5a365e7561604713edbd34b8a098ff9b7963225aa80f30548d39",
+  "upstream_sources": {
+    "source_original_readonly/main.tex": "Propositions 1-4 and CLASH split specification"
+  }
+}

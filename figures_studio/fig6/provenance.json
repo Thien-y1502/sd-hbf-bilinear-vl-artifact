@@ -1,0 +1,36 @@
+{
+  "stem": "fig6",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:41:26.321804+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig6.pdf",
+      "sha256": "3698e1913170f2bc3c25df3e6ca4fb16eb686ff945f4df64ad1d578bc4e3ec9e"
+    },
+    "svg": {
+      "file": "fig6.svg",
+      "sha256": "5af0318aae90a6dd87f8cc698c43b3bbd741d1705014dfa54dfbd62a289c9092"
+    },
+    "png": {
+      "file": "fig6.png",
+      "sha256": "64d5e7945334b201f36fc9789f7b8a127babb3d0fe42b6f31b17a250c9eca0f2"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "b17dc16c850fa3ac7cd393f6396801d317b9f62d5c863e41792fe433339a9da8"
+    },
+    {
+      "path": "stage3_summary.csv",
+      "sha256": "899dc70cbbe5115201d29fc46825a473cb56a2ee6e73b40d1d3a41345873998b"
+    },
+    {
+      "path": "stage3_cuda_latency_b256.csv",
+      "sha256": "d3da454f780832dc8e0e0dbf0a6d0602021982f53e320eb19cec4041e0190b67"
+    }
+  ],
+  "notes": "Parameter-AUROC Pareto landscape (Stage 2 + Stage 3) and RTX A2000 CUDA batch-256 head latency."
+}

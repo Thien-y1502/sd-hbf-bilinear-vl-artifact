@@ -1,0 +1,53 @@
+panel,backbone,item,metric,value
+a,vitb32,COSINE_ZS,ARO_VG_Rel_Acc,0.5011070727325897
+a,vitb32,COSINE_ZS,ARO_VG_Att_Acc,0.5874147766801169
+a,vitb32,COSINE_ZS,Winoground_Group,0.075
+a,vitb32,MUTAN_r1,ARO_VG_Rel_Acc,0.5255963571040648
+a,vitb32,MUTAN_r1,ARO_VG_Att_Acc,0.5816543759565883
+a,vitb32,MUTAN_r1,Winoground_Group,0.0405
+a,vitb32,MUTAN_r5,ARO_VG_Rel_Acc,0.5286376738939718
+a,vitb32,MUTAN_r5,ARO_VG_Att_Acc,0.5833588423542507
+a,vitb32,MUTAN_r5,Winoground_Group,0.04
+a,vitb32,ABS_EO,ARO_VG_Rel_Acc,0.5270835944353929
+a,vitb32,ABS_EO,ARO_VG_Att_Acc,0.5789689717545569
+a,vitb32,ABS_EO,Winoground_Group,0.034999999999999996
+a,vitb32,ORBIT_AVG,ARO_VG_Rel_Acc,0.5252203701382797
+a,vitb32,ORBIT_AVG,ARO_VG_Att_Acc,0.5808891053290663
+a,vitb32,ORBIT_AVG,Winoground_Group,0.0415
+a,vitb32,SIGNED_EO,ARO_VG_Rel_Acc,0.5282282658645612
+a,vitb32,SIGNED_EO,ARO_VG_Att_Acc,0.5843467371643245
+a,vitb32,SIGNED_EO,Winoground_Group,0.034499999999999996
+a,siglip_b16,COSINE_ZS,ARO_VG_Rel_Acc,0.4658896269373773
+a,siglip_b16,COSINE_ZS,ARO_VG_Att_Acc,0.5558995408376235
+a,siglip_b16,COSINE_ZS,Winoground_Group,0.1025
+a,siglip_b16,MUTAN_r1,ARO_VG_Rel_Acc,0.5173580649204161
+a,siglip_b16,MUTAN_r1,ARO_VG_Att_Acc,0.6130652567135104
+a,siglip_b16,MUTAN_r1,Winoground_Group,0.032
+a,siglip_b16,MUTAN_r5,ARO_VG_Rel_Acc,0.5150185904666416
+a,siglip_b16,MUTAN_r5,ARO_VG_Att_Acc,0.6138096563239182
+a,siglip_b16,MUTAN_r5,Winoground_Group,0.0315
+a,siglip_b16,ABS_EO,ARO_VG_Rel_Acc,0.513665037389815
+a,siglip_b16,ABS_EO,ARO_VG_Att_Acc,0.6198622512870461
+a,siglip_b16,ABS_EO,Winoground_Group,0.0395
+a,siglip_b16,ORBIT_AVG,ARO_VG_Rel_Acc,0.5168651042319421
+a,siglip_b16,ORBIT_AVG,ARO_VG_Att_Acc,0.6196257130930848
+a,siglip_b16,ORBIT_AVG,Winoground_Group,0.037
+a,siglip_b16,SIGNED_EO,ARO_VG_Rel_Acc,0.5123699711743326
+a,siglip_b16,SIGNED_EO,ARO_VG_Att_Acc,0.6147627661054682
+a,siglip_b16,SIGNED_EO,Winoground_Group,0.03
+b,vitb32,CLASH Odd Head (AUROC),signed_hm,0.815763
+b,vitb32,CLASH Odd Head (AUROC),abs_hm,0.793404
+b,siglip_b16,CLASH Odd Head (AUROC),signed_hm,0.831112
+b,siglip_b16,CLASH Odd Head (AUROC),abs_hm,0.817203
+b,vitb32,SIGNED_EO CLASH Probe,signed_hm,0.804478
+b,vitb32,SIGNED_EO CLASH Probe,abs_hm,0.623764
+b,siglip_b16,SIGNED_EO CLASH Probe,signed_hm,0.822113
+b,siglip_b16,SIGNED_EO CLASH Probe,abs_hm,0.643875
+b,vitb32,ABS_EO CLASH Probe,signed_hm,0.697048
+b,vitb32,ABS_EO CLASH Probe,abs_hm,0.634334
+b,siglip_b16,ABS_EO CLASH Probe,signed_hm,0.711302
+b,siglip_b16,ABS_EO CLASH Probe,abs_hm,0.635662
+b,vitb32,ARO VG-Att CV Probe,signed_hm,0.656811
+b,vitb32,ARO VG-Att CV Probe,abs_hm,0.616384
+b,siglip_b16,ARO VG-Att CV Probe,signed_hm,0.680833
+b,siglip_b16,ARO VG-Att CV Probe,abs_hm,0.642980

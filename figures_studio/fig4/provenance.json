@@ -1,0 +1,36 @@
+{
+  "stem": "fig4",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:39:21.744948+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig4.pdf",
+      "sha256": "121c06ec593f661db54fc67882a0fe277e0154369f61190b678d79e3ef64d025"
+    },
+    "svg": {
+      "file": "fig4.svg",
+      "sha256": "0c98d0c98a5c67c4511c9b90c9eecdfab412f98c85e0e5728fc635b66cb84455"
+    },
+    "png": {
+      "file": "fig4.png",
+      "sha256": "64e58dbebee9ec993d5052eb79c6b557a31f024c41dd415b13fabaea19c3509f"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "01a337dddbfda9acd2b8ce7c52afdefe86c822b26794b5ad718e62d60f9f1816"
+    },
+    {
+      "path": "mechanism_diagnostics_phase1_5.csv",
+      "sha256": "0cbe4af126e849b24a19ac337154c23caa107383eab17daced4377309c358058"
+    },
+    {
+      "path": "stage3_channel_probes_summary.csv",
+      "sha256": "20f45c4ebf9ff540585884256b36e1eb0eb887ecef3b966d6e5b0c9bcdbd1c61"
+    }
+  ],
+  "notes": "Odd-channel coordinate probes (including Stage 3 signed vs abs probes) and image-centered paired odd-norm fraction."
+}

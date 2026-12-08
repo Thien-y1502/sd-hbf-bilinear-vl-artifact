@@ -1,0 +1,3 @@
+model,trainable_params,profiler_flops_batch1_approx,latency_batch256_median_ms,throughput_batch256_samples_s,param_reduction_vs_mutan,flop_reduction_vs_mutan_approx
+SD-HBF,339137,870000,11.0301,23209.22,0.42620393509079746,0.2676767676767676
+MUTAN,591041,1188000,7.39318,34626.5,0.0,0.0

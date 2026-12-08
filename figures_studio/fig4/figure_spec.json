@@ -1,0 +1,10 @@
+{
+  "figure_id": "fig4",
+  "title": "Odd-Channel Mechanism Probes and Image-Centered Contradiction Norm Diagnostics",
+  "palette": "Okabe-Ito",
+  "source_sha256": "a657c327fdb974d84376bc6a6479e9b68dfab3c11f5f259ae5bcd04fdbf09626",
+  "upstream_sources": {
+    "source_original_readonly/main.tex": "Stage 2 5-seed mechanism probes",
+    "mechanism_diagnostics_phase1_5.csv": "0cbe4af126e849b24a19ac337154c23caa107383eab17daced4377309c358058"
+  }
+}

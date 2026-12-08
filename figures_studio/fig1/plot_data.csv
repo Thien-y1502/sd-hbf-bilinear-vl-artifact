@@ -1,0 +1,13 @@
+stage_id,stage_name,tensor_shape,exchange_property,freeze_status
+S1,Aligned / Conflicting Input,"Image I, Caption T, y in {0,1}",Label y invariant,COCO-ID disjoint split
+S2,Frozen OpenCLIP ViT-B/32,"e_v, e_t in R^512",Never exchanged,Frozen LAION-2B weights
+S3,Modality Projections,"v, t in R^192 (unit l2)","Exchange domain tau(v,t)=(t,v)","Trainable (197,376 params)"
+S4a,Shared Hirota Forward,"B_alpha(v,t) in R^192",Ordered evaluation (1),"Shared weights (92,352 params)"
+S4b,Shared Hirota Reverse,"B_alpha(t,v) in R^192",Ordered evaluation (2),Exact weight reuse
+S5a,Exchange-Even Branch,h_+ = (B_vt+B_tv)/2 in R^192,"h_+(t,v) = h_+(v,t)",Symmetric A_k part
+S5b,Exchange-Odd Branch,h_- = (B_vt-B_tv)/2 in R^192,"h_-(t,v) = -h_-(v,t)",Skew-symmetric A_k part
+S6a,RAW-BIDIR,[psi(B_vt); psi(B_tv)] in R^384,Block-swap equivariant,"339,137 total params"
+S6b,SIGNED-E/O,[psi(h_+); psi(h_-)] in R^384,Equivariant (invertible),"339,137 total params"
+S6c,ABS-E/O (SD-HBF),[psi(h_+); psi(|h_-|)] in R^384,Repr. invariant (2^k collapse),"339,137 total params"
+S6d,ORBIT-AVG,0.5*(g(+h_-) + g(-h_-)),Exact Z_2 pred. invariant,"339,137 total params"
+S7,Binary Head & Score,128-GELU -> sigmoid p(y=1),Trained with BCE loss,"49,409 head params"

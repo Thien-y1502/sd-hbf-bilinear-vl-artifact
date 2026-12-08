@@ -1,0 +1,13 @@
+panel,item,description,count_or_value
+a,x,Ordered pair [B_vt; B_tv],2u=384
+a,Pi_+,Even projector (I+S)/2 -> h_+,S h_+ = h_+
+a,Pi_-,Odd projector (I-S)/2 -> h_-,S h_- = -h_-
+b,Orbit 1,"{(a,b), (-a,-b)} global Z2 orbit",2 points
+b,Orbit 2,"{(-a,b), (a,-b)} distinct Z2 orbit",2 points
+b,|h_-| quotient,"Collapses 2^k sign patterns (2^{k-1} orbits) to (|a|,|b|)",k>=2
+c,CLASH source,Released fine-tuning image-centered records,18097
+c,Train split,COCO-ID disjoint training partition,12667 images / 25334 rows
+c,Validation split,COCO-ID disjoint validation partition,2715 images / 5430 rows
+c,Confirmation split,COCO-ID disjoint confirmation partition,2715 images / 5430 rows
+c,Legacy diagnostic,Excluded from all Stage 2 splits,1289 records
+c,SugarCrepe external,Stage 1 zero-shot external boundary,7511 pairs / 1560 val2017 images

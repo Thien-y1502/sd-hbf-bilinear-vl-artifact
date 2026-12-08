@@ -1,0 +1,11 @@
+{
+  "figure_id": "fig6",
+  "title": "Parameter-Efficiency vs AUROC Pareto Frontier and Head-Level Compute Profile",
+  "palette": "Okabe-Ito",
+  "source_sha256": "320343af54fb023c5bda0bddcae04a52ff351504d3ec78f12204ea6ccb1109b9",
+  "upstream_sources": {
+    "clash_fair_5seed_results.csv": "8a1ce8d32e667d525a61f1c59457d397680b8356527e14909f00907a2a551da1",
+    "efficiency_key_results.csv": "65a677a30e54c3e8d93c9cd3cc732c90ef45e56638cf7b2274cf5d08e9da95b7",
+    "source_original_readonly/main.tex": "Stage 2 5-seed sweeps and batch-256 GPU timing"
+  }
+}

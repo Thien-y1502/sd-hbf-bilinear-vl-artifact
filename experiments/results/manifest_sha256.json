@@ -1,0 +1,30 @@
+{
+  "stage3_channel_probes_runs.csv": {
+    "bytes": 49062,
+    "sha256": "8de7b7df363caf8f9477b1fb144445f24bf2f55516f44c58cf538b651b6b317f"
+  },
+  "stage3_channel_probes_summary.csv": {
+    "bytes": 13794,
+    "sha256": "20f45c4ebf9ff540585884256b36e1eb0eb887ecef3b966d6e5b0c9bcdbd1c61"
+  },
+  "stage3_clash_contrasts.csv": {
+    "bytes": 1844,
+    "sha256": "d6090f15b0b1f4b3c9c5feceaa08966a330551778fc33e6cf723baad6ae5e403"
+  },
+  "stage3_cuda_latency_b256.csv": {
+    "bytes": 1968,
+    "sha256": "d3da454f780832dc8e0e0dbf0a6d0602021982f53e320eb19cec4041e0190b67"
+  },
+  "stage3_report.json": {
+    "bytes": 938,
+    "sha256": "5d332f41b2b71fc2cd687bae9075650203e90910c77ea06bc704ab9c4b68cced"
+  },
+  "stage3_runs.csv": {
+    "bytes": 33817,
+    "sha256": "6c0a63a787ee3780381c5168c82b7be630b0721725bf0a6a8856565e5bf7f770"
+  },
+  "stage3_summary.csv": {
+    "bytes": 13130,
+    "sha256": "899dc70cbbe5115201d29fc46825a473cb56a2ee6e73b40d1d3a41345873998b"
+  }
+}

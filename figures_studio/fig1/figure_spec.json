@@ -1,0 +1,9 @@
+{
+  "figure_id": "fig1",
+  "title": "Hero End-to-End Exchange Pipeline and Concrete Aligned vs Conflicting Example",
+  "palette": "Okabe-Ito",
+  "source_sha256": "0071a4e3614e530d8260d630add6dd86c8ae635ecf4733bb0168323da268a4ac",
+  "upstream_sources": {
+    "source_original_readonly/main.tex": "Eq.(1)-(23) architecture specification"
+  }
+}

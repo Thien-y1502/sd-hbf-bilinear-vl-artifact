@@ -1,0 +1,15 @@
+stage,item,even_probe_auc,odd_probe_auc,odd_norm_auc,neg_ctrl_auc,paired_pos_frac
+"Stage 2 (ABS-E/O, 5s)",13,0.805657,0.642183,0.522148,0.514168,0.514917
+"Stage 2 (ABS-E/O, 5s)",42,0.80299,0.655993,0.512417,0.517921,0.516022
+"Stage 2 (ABS-E/O, 5s)",2026,0.806509,0.637126,0.539981,0.49401,0.5407
+"Stage 2 (ABS-E/O, 5s)",31415,0.806771,0.636759,0.50007,0.460446,0.496133
+"Stage 2 (ABS-E/O, 5s)",27182,0.802864,0.647395,0.528795,0.516323,0.536648
+Stage 1 (Phase 1.5),summary,,0.6932268686342212,0.5241733327475246,,0.5453840186190846
+Stage 3 SIGNED_EO (vitb32),hp,0.792940,,,0.004678,
+Stage 3 SIGNED_EO (vitb32),hm_signed,,0.804478,,0.003025,
+Stage 3 SIGNED_EO (vitb32),hm_abs,,0.623764,,0.010681,
+Stage 3 SIGNED_EO (vitb32),hm_l2,,,0.475098,0.013277,0.455838
+Stage 3 SIGNED_EO (siglip_b16),hp,0.808926,,,0.004760,
+Stage 3 SIGNED_EO (siglip_b16),hm_signed,,0.822113,,0.002758,
+Stage 3 SIGNED_EO (siglip_b16),hm_abs,,0.643875,,0.008169,
+Stage 3 SIGNED_EO (siglip_b16),hm_l2,,,0.471456,0.006092,0.451860

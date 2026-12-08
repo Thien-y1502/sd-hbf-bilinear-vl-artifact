@@ -1,0 +1,36 @@
+{
+  "stem": "fig3",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:40:08.987971+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig3.pdf",
+      "sha256": "7f484d20e4e745ee152a5704d6adbce6481b5e30a60c8968c5de25545985cb54"
+    },
+    "svg": {
+      "file": "fig3.svg",
+      "sha256": "df670606dee50169f747694b5d4449163c045ac240640f76f3cce2ac85354163"
+    },
+    "png": {
+      "file": "fig3.png",
+      "sha256": "66da670c496eb37c41fc30078ca2c2e68189af4a97a6bee20ab2df77bb1d3515"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "396913d44c07497bc52c05efc09552db6723acd2074db89ef4c1b0654d41758a"
+    },
+    {
+      "path": "stage3_summary.csv",
+      "sha256": "899dc70cbbe5115201d29fc46825a473cb56a2ee6e73b40d1d3a41345873998b"
+    },
+    {
+      "path": "stage3_clash_contrasts.csv",
+      "sha256": "d6090f15b0b1f4b3c9c5feceaa08966a330551778fc33e6cf723baad6ae5e403"
+    }
+  ],
+  "notes": "Stage 2 (10-seed) and Stage 3 (5-seed cross-backbone) CLASH confirmation and hierarchical bootstrap contrasts."
+}

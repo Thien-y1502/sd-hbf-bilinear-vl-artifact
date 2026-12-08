@@ -1,0 +1,4 @@
+model,bce_only_sugar_pair_acc,ranked_sugar_pair_acc,delta_ranked_minus_bce,selected_lambda,selected_margin
+MUTAN,0.68638,0.673306,-0.013074,0.25,0.2
+BLOCK,0.686273,0.668433,-0.01784,0.25,0.2
+SD-HBF,0.6652642846107483,0.6540540456771851,-0.01121023893356321,0.1,0.1

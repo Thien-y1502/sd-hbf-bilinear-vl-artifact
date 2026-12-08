@@ -1,0 +1,258 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds}
+
+% Okabe-Ito publication palette
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiBlueBg}{HTML}{EFF6FB}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiGreenBg}{HTML}{EEF8F4}
+\definecolor{oiOrange}{HTML}{D55E00}
+\definecolor{oiOrangeBg}{HTML}{FDF2EB}
+\definecolor{oiPurple}{HTML}{CC79A7}
+\definecolor{oiPurpleBg}{HTML}{FAF1F6}
+\definecolor{oiGold}{HTML}{B87D00}
+\definecolor{oiGoldBg}{HTML}{FDF8EA}
+\definecolor{oiSlate}{HTML}{2C3E50}
+\definecolor{oiSlateBg}{HTML}{F4F6F8}
+
+\newcommand{\btitle}[1]{{\rmfamily\fontsize{9.8}{11.5}\selectfont\bfseries #1}}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\rmfamily\fontsize{9.5}{11.5}\selectfont,
+  >=Stealth,
+  line cap=round,
+  line join=round,
+  oarr/.style={->, line width=1.15pt, rounded corners=3pt},
+  lblpill/.style={
+    font=\rmfamily\fontsize{8.8}{10.2}\selectfont\bfseries,
+    fill=white, inner sep=2.5pt, rounded corners=1.5pt, align=center
+  },
+  box/.style={
+    draw=#1, fill=#1Bg, line width=1.05pt, rounded corners=3.5pt,
+    inner sep=6.5pt, align=center
+  },
+  hdr/.style={
+    font=\rmfamily\fontsize{10.2}{12}\selectfont\bfseries, anchor=west
+  },
+  panel/.style={
+    draw=#1, fill=#1Bg!32!white, line width=1.05pt, dashed, rounded corners=5pt,
+    inner sep=10pt
+  }
+]
+
+% =====================================================================
+% PANEL (b) BUILT FIRST SO PANEL (a) MATCHES ITS EXACT FLUSH LEFT & RIGHT WIDTH!
+% (Zero jagged "lòi lõm" between Panel (a) and Panel (b)!)
+% =====================================================================
+% Column 1: Common Latent Space
+\node[box=oiBlue, text width=3.45cm, minimum height=1.32cm] (vnode) at (0, 0) {
+  \btitle{$\mathbf{v} = \mathcal{N}(P_v \mathbf{e}_v)$}\\[2.5pt]
+  Image proj.\ $\in \mathbb{R}^{192}$
+};
+
+\node[box=oiBlue, text width=3.45cm, minimum height=1.32cm, below=1.45cm of vnode] (tnode) {
+  \btitle{$\mathbf{t} = \mathcal{N}(P_t \mathbf{e}_t)$}\\[2.5pt]
+  Text proj.\ $\in \mathbb{R}^{192}$
+};
+
+\node[lblpill, text=oiPurple, draw=oiPurple!60, line width=0.6pt] (swaplbl)
+  at ($(vnode.south)!0.50!(tnode.north)$) {Exchange $\tau(\mathbf{v},\mathbf{t}) = (\mathbf{t},\mathbf{v})$};
+\draw[oarr, oiPurple, dashed, <->] (vnode.south) -- (swaplbl.north);
+\draw[oarr, oiPurple, dashed, <->] (swaplbl.south) -- (tnode.north);
+
+% Column 2: Shared Hirota Operator
+\coordinate (Bbus1) at ($(vnode.east) + (0.62cm, 0)$);
+
+\node[box=oiPurple, text width=3.70cm, minimum height=1.32cm, anchor=west] (Bvt)
+  at ($(Bbus1 |- vnode.center) + (0.62cm, 0)$) {
+  \btitle{$\mathbf{B}_{vt} = \mathcal{B}_{\alpha}(\mathbf{v}, \mathbf{t})$}\\[2.5pt]
+  Forward order ($\mathbb{R}^{192}$)
+};
+
+\node[box=oiPurple, text width=3.70cm, minimum height=1.32cm, anchor=west] (Btv)
+  at ($(Bbus1 |- tnode.center) + (0.62cm, 0)$) {
+  \btitle{$\mathbf{B}_{tv} = \mathcal{B}_{\alpha}(\mathbf{t}, \mathbf{v})$}\\[2.5pt]
+  Swapped order ($\mathbb{R}^{192}$)
+};
+
+\node[lblpill, text=oiPurple] at ($(Bvt.south)!0.50!(Btv.north)$)
+  {Shared weights ($92{,}352$ params)};
+
+% ORTHOGONAL VERTICAL DISTRIBUTION BUS (Col 1 -> Col 2, ZERO X-crossing!)
+\draw[line width=1.1pt, oiBlue] (vnode.east) -- (Bbus1 |- vnode.center);
+\draw[line width=1.1pt, oiBlue] (tnode.east) -- (Bbus1 |- tnode.center);
+\draw[line width=1.1pt, oiBlue] (Bbus1 |- vnode.center) -- (Bbus1 |- tnode.center);
+\draw[oarr, oiPurple] (Bbus1 |- Bvt.center) -- (Bvt.west);
+\draw[oarr, oiPurple] (Bbus1 |- Btv.center) -- (Btv.west);
+
+% Column 3: Even / Odd Decomposition
+\coordinate (Bbus2) at ($(Bvt.east) + (0.62cm, 0)$);
+
+\node[box=oiGreen, text width=3.85cm, minimum height=1.32cm, anchor=west] (hplus)
+  at ($(Bbus2 |- Bvt.center) + (0.62cm, 0)$) {
+  \btitle{Even: $\mathbf{h}_+ = \tfrac{1}{2}(\mathbf{B}_{vt} + \mathbf{B}_{tv})$}\\[2.5pt]
+  $\mathbb{Z}_2$-invariant (symm.\ $A_k$)
+};
+
+\node[box=oiOrange, text width=3.85cm, minimum height=1.32cm, anchor=west] (hminus)
+  at ($(Bbus2 |- Btv.center) + (0.62cm, 0)$) {
+  \btitle{Odd: $\mathbf{h}_- = \tfrac{1}{2}(\mathbf{B}_{vt} - \mathbf{B}_{tv})$}\\[2.5pt]
+  Sign-flipping (skew $A_k$)
+};
+
+\node[lblpill, text=oiGreen] at ($(hplus.south)!0.50!(hminus.north)$)
+  {Invertible map (Prop.~1: zero loss)};
+
+% ORTHOGONAL SUM/DIFF SPINE BUS (Col 2 -> Col 3, ZERO X-crossing!)
+\draw[line width=1.1pt, oiPurple] (Bvt.east) -- (Bbus2 |- Bvt.center);
+\draw[line width=1.1pt, oiPurple] (Btv.east) -- (Bbus2 |- Btv.center);
+\draw[line width=1.1pt, oiPurple] (Bbus2 |- Bvt.center) -- (Bbus2 |- Btv.center);
+\draw[oarr, oiGreen]  (Bbus2 |- hplus.center)  -- (hplus.west);
+\draw[oarr, oiOrange] (Bbus2 |- hminus.center) -- (hminus.west);
+
+% Column 4: Four Matched Readout Branches
+\coordinate (Bbus3) at ($(hplus.east) + (0.58cm, 0)$);
+
+\node[box=oiBlue, text width=4.05cm, minimum height=0.84cm, anchor=north west] (br1)
+  at ($(Bbus3 |- hplus.north) + (0.55cm, 0.25cm)$) {
+  \btitle{\textsc{raw} / \textsc{signed-e/o}}:\; Equivariant ($\mathbb{R}^{384}$)
+};
+\node[box=oiGold, text width=4.05cm, minimum height=0.84cm, below=0.25cm of br1] (br2) {
+  \btitle{\textsc{abs-e/o}}:\; $[\psi(\mathbf{h}_+);\,\psi(|\mathbf{h}_-|)]$ ($2^k$ loss)
+};
+\node[box=oiGreen, text width=4.05cm, minimum height=0.84cm, below=0.25cm of br2] (br3) {
+  \btitle{\textsc{orbit-avg}}:\; $\tfrac{1}{2}(g_+ + g_-)$ (exact $\mathbb{Z}_2$)
+};
+\node[box=oiSlate, text width=4.05cm, minimum height=0.84cm, below=0.25cm of br3] (br4) {
+  \btitle{\textsc{plus-only} / \textsc{odd-only}}:\; Single-branch
+};
+
+% ORTHOGONAL FAN-OUT BUS (Col 3 -> Col 4)
+\draw[line width=1.1pt, oiGreen]  (hplus.east)  -- (Bbus3 |- hplus.center);
+\draw[line width=1.1pt, oiOrange] (hminus.east) -- (Bbus3 |- hminus.center);
+\draw[line width=1.1pt, oiSlate]  (Bbus3 |- br1.center) -- (Bbus3 |- br4.center);
+\draw[oarr, oiBlue]  (Bbus3 |- br1.center) -- (br1.west);
+\draw[oarr, oiGold]  (Bbus3 |- br2.center) -- (br2.west);
+\draw[oarr, oiGreen] (Bbus3 |- br3.center) -- (br3.west);
+\draw[oarr, oiSlate] (Bbus3 |- br4.center) -- (br4.west);
+
+% Column 5: Binary Classification Head
+\coordinate (Bbus4) at ($(br1.east) + (0.48cm, 0)$);
+\node[box=oiSlate, text width=2.55cm, minimum height=2.25cm, anchor=west] (head)
+  at ($(Bbus4 |- swaplbl.center) + (0.48cm, 0)$) {
+  \btitle{Binary Head}\\[4pt]
+  $128$-GELU MLP\\
+  $\to \hat{p}(y=1)$\\[4pt]
+  BCE train;\\
+  AUROC eval
+};
+
+% ORTHOGONAL COLLECTOR BUS (Col 4 -> Col 5)
+\draw[line width=1.1pt, oiSlate] (br1.east) -- (Bbus4 |- br1.center);
+\draw[line width=1.1pt, oiSlate] (br2.east) -- (Bbus4 |- br2.center);
+\draw[line width=1.1pt, oiSlate] (br3.east) -- (Bbus4 |- br3.center);
+\draw[line width=1.1pt, oiSlate] (br4.east) -- (Bbus4 |- br4.center);
+\draw[line width=1.1pt, oiSlate] (Bbus4 |- br1.center) -- (Bbus4 |- br4.center);
+\draw[oarr, oiSlate] (Bbus4 |- head.center) -- (head.west);
+
+% Protocol footer strip spanning exact flush width of Panel (b)
+\path let \p1=(vnode.west), \p2=(head.east), \n1={\x2-\x1-13pt} in
+  node[box=oiSlate, text width=\n1, minimum height=0.92cm, anchor=north west] (footer)
+  at ($(br4.south -| vnode.west) + (0, -0.40cm)$) {
+  \btitle{Frozen Evaluation Boundary:}\; Projection and bilinear weights $(P_v, P_t, \mathcal{B}_{0.25}, \text{Head})$ are trained on group-disjoint splits,\\
+  selected on validation, and frozen prior to confirmation, odd-channel probes, and external zero-shot testing.
+};
+
+% Column headers cleanly above Col 1, Col 2, Col 3
+\node[font=\rmfamily\fontsize{9.0}{10.5}\selectfont\bfseries, text=oiBlue,   above=0.14cm of vnode] (c1h) {Common Latent Space};
+\node[font=\rmfamily\fontsize{9.0}{10.5}\selectfont\bfseries, text=oiPurple, above=0.14cm of Bvt]   (c2h) {Shared Hirota Operator};
+\node[font=\rmfamily\fontsize{9.0}{10.5}\selectfont\bfseries, text=oiGreen,  above=0.14cm of hplus] (c3h) {$\mathbb{Z}_2$ Exchange Split};
+
+% Panel (b) title placed clearly to the RIGHT of vnode entry (anchored above Bvt.west!) so left entry channel is 100% OPEN!
+\node[hdr, text=oiSlate, anchor=west] (Btitle) at ($(Bvt.west |- c1h.north) + (-0.20cm, 0.42cm)$)
+  {(b) Shared Hirota Bilinear Operator, $\mathbb{Z}_2$ Exchange Split \& Prediction Heads};
+
+\begin{scope}[on background layer]
+  \node[panel=oiSlate, fit=(Btitle)(c1h)(c2h)(c3h)(vnode)(tnode)(Bvt)(Btv)(hplus)(hminus)(br1)(br2)(br3)(br4)(head)(footer)] (PanelB) {};
+\end{scope}
+
+% =====================================================================
+% PANEL (a): EXACT FLUSH WIDTH MATCHING PANEL (b) (vnode.west -> head.east)!
+% Zero overlap between cap0 and cap1 (explicit below=0.35cm spacing)!
+% =====================================================================
+\coordinate (AbottomY) at ($(PanelB.north) + (0, 1.45cm)$);
+
+% Place cap1 at bottom, cap0 cleanly ABOVE cap1 with generous 0.36cm gap!
+\node[box=oiOrange, text width=7.80cm, minimum height=1.22cm, anchor=south] (cap1)
+  at ($(Bvt.east |- AbottomY) + (0.65cm, 0)$) {
+  \btitle{Minimal Contradiction $T_1$ ($y = 1$)}\\[2pt]
+  ``A \textcolor{oiOrange}{\textbf{metal}} bench sits beside a green tree.''
+};
+
+\node[box=oiGreen, text width=7.80cm, minimum height=1.22cm, above=0.36cm of cap1] (cap0) {
+  \btitle{Aligned Caption $T_0$ ($y = 0$)}\\[2pt]
+  ``A \textcolor{oiGreen}{\textbf{wooden}} bench sits beside a green tree.''
+};
+
+\coordinate (AmidY) at ($(cap0.north)!0.50!(cap1.south)$);
+
+% Left card flush with vnode.west!
+\path let \p1=(vnode.west), \p2=(cap0.west), \n1={\x2-\x1-1.40cm-13pt} in
+  node[box=oiBlue, text width=\n1, minimum height=2.80cm, anchor=west] (imgbox)
+  at (vnode.west |- AmidY) {
+  \btitle{Visual Context $I$ (Fixed)}\\[5pt]
+  \begin{tabular}{@{}l@{\;}l@{}}
+    Object: & \textit{bench} \\
+    Material: & \textcolor{oiGreen}{\textbf{wooden}} \\
+    Relation: & \textit{beside green tree}
+  \end{tabular}\\[5pt]
+  {\fontsize{8.8}{10}\selectfont Fixed COCO scene; one attribute flipped}
+};
+
+% Right card flush with head.east!
+\path let \p1=(cap0.east), \p2=(head.east), \n1={\x2-\x1-1.40cm-13pt} in
+  node[box=oiSlate, text width=\n1, minimum height=2.80cm, anchor=east] (enc)
+  at (head.east |- AmidY) {
+  \btitle{Frozen Modality Encoders}\\[5pt]
+  $E_v(I) \to \mathbf{e}_v \in \mathbb{R}^{d_0}$ \textbar\ $E_t(T) \to \mathbf{e}_t \in \mathbb{R}^{d_0}$\\[4pt]
+  Modality-specific \& \textbf{never} exchanged;\\
+  all compared heads consume identical $(\mathbf{e}_v, \mathbf{e}_t)$
+};
+
+% STRICT ORTHOGONAL BUSES IN PANEL (a)
+\coordinate (aBus1) at ($(imgbox.east)!0.50!(cap0.west)$);
+\coordinate (aBus2) at ($(cap0.east)!0.50!(enc.west)$);
+
+\draw[line width=1.15pt, oiBlue] (imgbox.east) -- (aBus1 |- imgbox.center);
+\draw[oarr, oiGreen]  (aBus1 |- imgbox.center) |- (cap0.west);
+\draw[oarr, oiOrange] (aBus1 |- imgbox.center) |- (cap1.west);
+
+\draw[line width=1.15pt, oiGreen]  (cap0.east) -- (aBus2 |- cap0.center) -- (aBus2 |- enc.center);
+\draw[line width=1.15pt, oiOrange] (cap1.east) -- (aBus2 |- cap1.center) -- (aBus2 |- enc.center);
+\draw[oarr, oiSlate] (aBus2 |- enc.center) -- (enc.west);
+
+\node[hdr, text=oiSlate] (Atitle) at ($(imgbox.north west) + (0, 0.44cm)$)
+  {(a) Minimal Attribute-Swap Contradiction Pair \& Frozen Encoder Boundary};
+\begin{scope}[on background layer]
+  \node[panel=oiSlate, fit=(Atitle)(imgbox)(cap0)(cap1)(enc)] (PanelA) {};
+\end{scope}
+
+% =====================================================================
+% CROSS-PANEL STRICT ORTHOGONAL --| LINK (100% CLEAR OF ALL TITLES!)
+% Drops cleanly from enc.south -> runs left in open middle channel -> drops straight onto c1h.north!
+% =====================================================================
+\coordinate (abMidY) at ($(PanelA.south)!0.50!(PanelB.north)$);
+\draw[oarr, oiBlue, line width=1.25pt]
+  (enc.south) -- (enc.south |- abMidY) -| (c1h.north);
+\node[lblpill, text=oiBlue, draw=oiBlue!70, line width=0.65pt]
+  at ($(enc.south |- abMidY)!0.50!(c1h.north |- abMidY)$)
+  {Frozen features $(\mathbf{e}_v, \mathbf{e}_t) \in \mathbb{R}^{d_0} \times \mathbb{R}^{d_0}$};
+
+\end{tikzpicture}
+\end{document}

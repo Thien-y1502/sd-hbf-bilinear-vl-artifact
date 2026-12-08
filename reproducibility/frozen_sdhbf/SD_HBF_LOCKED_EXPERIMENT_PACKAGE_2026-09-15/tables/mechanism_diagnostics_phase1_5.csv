@@ -1,0 +1,2 @@
+selected_alpha,diagnostic_ranking_lambda,diagnostic_ranking_margin,raw_hminus_norm_auc,hminus_linear_probe_auc,probe_ci_low_95,probe_ci_high_95,paired_delta_mean,paired_delta_median,paired_positive_fraction,paired_wilcoxon_p_one_sided,object_to_attribute_auc,attribute_to_object_auc
+0.25,0.25,0.1,0.5241733327475246,0.6932268686342212,0.6735301120175118,0.7135269650779512,0.0006062652682885528,0.00032750144600868225,0.5453840186190846,1.413834317326411e-05,0.6599279523131885,0.685999650370025

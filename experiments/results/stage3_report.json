@@ -1,0 +1,28 @@
+{
+  "experiment_id": "SDHBF_STAGE3_MULTIBACKBONE_RELATIONAL_202612",
+  "device": "cuda",
+  "gpu_name": "NVIDIA RTX A2000 8GB Laptop GPU",
+  "seeds": [
+    13,
+    42,
+    2026,
+    31415,
+    27182
+  ],
+  "dataset_sources": {
+    "CLASH": "https://raw.githubusercontent.com/tpopordanoska/clash/main/data/filtered_data_finetune.json (split_seed=20260928 COCO-ID-disjoint)",
+    "ARO_VG_Relation": "huggingface:haideraltahan/wds_vg_relation (test/0..9.tar)",
+    "ARO_VG_Attribution": "huggingface:haideraltahan/wds_vg_attribution (test/0..10.tar)",
+    "Winoground": "huggingface:haideraltahan/wds_winoground (test split, 400 quads)"
+  },
+  "counts": {
+    "clash_train_rows": 25334,
+    "clash_val_rows": 5430,
+    "clash_confirm_rows": 5430,
+    "clash_failed_images": 0,
+    "aro_vg_relation_pairs": 23937,
+    "aro_vg_attribution_pairs": 28748,
+    "winoground_quads": 400
+  },
+  "elapsed_seconds": 1592.58
+}

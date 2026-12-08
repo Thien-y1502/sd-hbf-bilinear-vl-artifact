@@ -1,0 +1,5 @@
+config,val_auc_mean,test_auc_mean,test_auc_std,params
+SD-no-rank,0.793781,0.786706,0.002976,339137
+Bidir-no-rank,0.794556,0.785596,0.003314,339137
+Bidir-ranked,0.793534,0.786652,0.002757,339329
+SD-ranked,0.791874,0.784826,0.003898,339329

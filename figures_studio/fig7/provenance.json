@@ -1,0 +1,36 @@
+{
+  "stem": "fig7",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:40:13.137775+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig7.pdf",
+      "sha256": "1320ba2c047feb44c28a447fe92abb403d073ce76d1aa8aeb7cf38b7b66801f9"
+    },
+    "svg": {
+      "file": "fig7.svg",
+      "sha256": "e094b451e0007038a5d2351b021aa620b7b27e5cc65773f550fdcd6265415cb8"
+    },
+    "png": {
+      "file": "fig7.png",
+      "sha256": "3a0ab5ffabacb534bfa42b27b87acf9a63e9428b61b3a8e5a12111171973c6eb"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "a63344ec62aa01622e99c76aacd53ad9f733b8f6281c6e1006d205f2193133d7"
+    },
+    {
+      "path": "stage3_summary.csv",
+      "sha256": "899dc70cbbe5115201d29fc46825a473cb56a2ee6e73b40d1d3a41345873998b"
+    },
+    {
+      "path": "stage3_channel_probes_summary.csv",
+      "sha256": "20f45c4ebf9ff540585884256b36e1eb0eb887ecef3b966d6e5b0c9bcdbd1c61"
+    }
+  ],
+  "notes": "Stage 3 zero-shot ARO/Winoground transfer (filled=SigLIP, open=ViT-B/32) and Proposition 3 signed vs absolute odd-channel confirmation."
+}
