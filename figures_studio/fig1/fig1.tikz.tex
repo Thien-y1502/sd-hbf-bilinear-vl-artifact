@@ -51,12 +51,12 @@
 % (Zero jagged "lòi lõm" between Panel (a) and Panel (b)!)
 % =====================================================================
 % Column 1: Common Latent Space
-\node[box=oiBlue, text width=3.45cm, minimum height=1.32cm] (vnode) at (0, 0) {
+\node[box=oiBlue, text width=2.85cm, minimum height=1.30cm] (vnode) at (0, 0) {
   \btitle{$\mathbf{v} = \mathcal{N}(P_v \mathbf{e}_v)$}\\[2.5pt]
   Image proj.\ $\in \mathbb{R}^{192}$
 };
 
-\node[box=oiBlue, text width=3.45cm, minimum height=1.32cm, below=1.45cm of vnode] (tnode) {
+\node[box=oiBlue, text width=2.85cm, minimum height=1.30cm, below=1.40cm of vnode] (tnode) {
   \btitle{$\mathbf{t} = \mathcal{N}(P_t \mathbf{e}_t)$}\\[2.5pt]
   Text proj.\ $\in \mathbb{R}^{192}$
 };
@@ -66,22 +66,22 @@
   at ($(vnode.south)!0.50!(tnode.north) + (3pt, 0)$) {Exchange\\$\tau(\mathbf{v},\mathbf{t}) = (\mathbf{t},\mathbf{v})$};
 
 % Column 2: Shared Hirota Operator
-\coordinate (Bbus1) at ($(vnode.east) + (0.62cm, 0)$);
+\coordinate (Bbus1) at ($(vnode.east) + (0.45cm, 0)$);
 
-\node[box=oiPurple, text width=3.70cm, minimum height=1.32cm, anchor=west] (Bvt)
-  at ($(Bbus1 |- vnode.center) + (0.62cm, 0)$) {
+\node[box=oiPurple, text width=3.15cm, minimum height=1.30cm, anchor=west] (Bvt)
+  at ($(Bbus1 |- vnode.center) + (0.45cm, 0)$) {
   \btitle{$\mathbf{B}_{vt} = \mathcal{B}_{\alpha}(\mathbf{v}, \mathbf{t})$}\\[2.5pt]
   Forward order ($\mathbb{R}^{192}$)
 };
 
-\node[box=oiPurple, text width=3.70cm, minimum height=1.32cm, anchor=west] (Btv)
-  at ($(Bbus1 |- tnode.center) + (0.62cm, 0)$) {
+\node[box=oiPurple, text width=3.15cm, minimum height=1.30cm, anchor=west] (Btv)
+  at ($(Bbus1 |- tnode.center) + (0.45cm, 0)$) {
   \btitle{$\mathbf{B}_{tv} = \mathcal{B}_{\alpha}(\mathbf{t}, \mathbf{v})$}\\[2.5pt]
   Swapped order ($\mathbb{R}^{192}$)
 };
 
-\node[lblpill, text=oiPurple] at ($(Bvt.south)!0.50!(Btv.north)$)
-  {Shared weights ($92{,}352$ params)};
+\node[lblpill, text=oiPurple, text width=3.0cm] at ($(Bvt.south)!0.50!(Btv.north)$)
+  {Shared weights\\($92{,}352$ params)};
 
 % ORTHOGONAL VERTICAL DISTRIBUTION BUS (Col 1 -> Col 2, ZERO X-crossing!)
 \draw[line width=1.1pt, oiBlue] (vnode.east) -- (Bbus1 |- vnode.center);
@@ -91,22 +91,22 @@
 \draw[oarr, oiPurple] (Bbus1 |- Btv.center) -- (Btv.west);
 
 % Column 3: Even / Odd Decomposition
-\coordinate (Bbus2) at ($(Bvt.east) + (0.62cm, 0)$);
+\coordinate (Bbus2) at ($(Bvt.east) + (0.45cm, 0)$);
 
-\node[box=oiGreen, text width=3.85cm, minimum height=1.32cm, anchor=west] (hplus)
-  at ($(Bbus2 |- Bvt.center) + (0.62cm, 0)$) {
+\node[box=oiGreen, text width=3.20cm, minimum height=1.30cm, anchor=west] (hplus)
+  at ($(Bbus2 |- Bvt.center) + (0.45cm, 0)$) {
   \btitle{Even: $\mathbf{h}_+ = \tfrac{1}{2}(\mathbf{B}_{vt} + \mathbf{B}_{tv})$}\\[2.5pt]
   $\mathbb{Z}_2$-invariant (symm.\ $A_k$)
 };
 
-\node[box=oiOrange, text width=3.85cm, minimum height=1.32cm, anchor=west] (hminus)
-  at ($(Bbus2 |- Btv.center) + (0.62cm, 0)$) {
+\node[box=oiOrange, text width=3.20cm, minimum height=1.30cm, anchor=west] (hminus)
+  at ($(Bbus2 |- Btv.center) + (0.45cm, 0)$) {
   \btitle{Odd: $\mathbf{h}_- = \tfrac{1}{2}(\mathbf{B}_{vt} - \mathbf{B}_{tv})$}\\[2.5pt]
   Sign-flipping (skew $A_k$)
 };
 
-\node[lblpill, text=oiGreen] at ($(hplus.south)!0.50!(hminus.north)$)
-  {Invertible map (Prop.~1: zero loss)};
+\node[lblpill, text=oiGreen, text width=3.1cm] at ($(hplus.south)!0.50!(hminus.north)$)
+  {Invertible map\\(Prop.~1: zero loss)};
 
 % ORTHOGONAL SUM/DIFF SPINE BUS (Col 2 -> Col 3, ZERO X-crossing!)
 \draw[line width=1.1pt, oiPurple] (Bvt.east) -- (Bbus2 |- Bvt.center);
@@ -116,20 +116,20 @@
 \draw[oarr, oiOrange] (Bbus2 |- hminus.center) -- (hminus.west);
 
 % Column 4: Four Matched Readout Branches
-\coordinate (Bbus3) at ($(hplus.east) + (0.58cm, 0)$);
+\coordinate (Bbus3) at ($(hplus.east) + (0.42cm, 0)$);
 
-\node[box=oiBlue, text width=4.05cm, minimum height=0.84cm, anchor=north west] (br1)
-  at ($(Bbus3 |- hplus.north) + (0.55cm, 0.25cm)$) {
+\node[box=oiBlue, text width=3.55cm, minimum height=0.84cm, anchor=north west] (br1)
+  at ($(Bbus3 |- hplus.north) + (0.42cm, 0.25cm)$) {
   \btitle{\textsc{raw} / \textsc{signed-e/o}}:\; Equivariant ($\mathbb{R}^{384}$)
 };
-\node[box=oiGold, text width=4.05cm, minimum height=0.84cm, below=0.25cm of br1] (br2) {
-  \btitle{\textsc{abs-e/o}}:\; $[\psi(\mathbf{h}_+);\,\psi(|\mathbf{h}_-|)]$ ($2^k$ loss)
+\node[box=oiGold, text width=3.55cm, minimum height=0.84cm, below=0.25cm of br1] (br2) {
+  \btitle{\textsc{abs-e/o}}:\; $[\psi(\mathbf{h}_+);\,\psi(|\mathbf{h}_-|)]$ ($2^{k-1}$ orbits)
 };
-\node[box=oiGreen, text width=4.05cm, minimum height=0.84cm, below=0.25cm of br2] (br3) {
+\node[box=oiGreen, text width=3.55cm, minimum height=0.84cm, below=0.25cm of br2] (br3) {
   \btitle{\textsc{orbit-avg}}:\; $\tfrac{1}{2}(g_+ + g_-)$ (exact $\mathbb{Z}_2$)
 };
-\node[box=oiSlate, text width=4.05cm, minimum height=0.84cm, below=0.25cm of br3] (br4) {
-  \btitle{\textsc{plus-only} / \textsc{odd-only}}:\; Single-branch
+\node[box=oiSlate, text width=3.55cm, minimum height=0.88cm, below=0.25cm of br3] (br4) {
+  \btitle{\textsc{plus-only} /}\\\btitle{\textsc{odd-only}}:\; Single-branch
 };
 
 % ORTHOGONAL FAN-OUT BUS (Col 3 -> Col 4)
@@ -142,9 +142,9 @@
 \draw[oarr, oiSlate] (Bbus3 |- br4.center) -- (br4.west);
 
 % Column 5: Binary Classification Head
-\coordinate (Bbus4) at ($(br1.east) + (0.48cm, 0)$);
-\node[box=oiSlate, text width=2.55cm, minimum height=2.25cm, anchor=west] (head)
-  at ($(Bbus4 |- swaplbl.center) + (0.48cm, 0)$) {
+\coordinate (Bbus4) at ($(br1.east) + (0.36cm, 0)$);
+\node[box=oiSlate, text width=2.25cm, minimum height=2.25cm, anchor=west] (head)
+  at ($(Bbus4 |- swaplbl.center) + (0.36cm, 0)$) {
   \btitle{Binary Head}\\[4pt]
   $128$-GELU MLP\\
   $\to \hat{p}(y=1)$\\[4pt]
@@ -188,13 +188,13 @@
 \coordinate (AbottomY) at ($(PanelB.north) + (0, 2.15cm)$);
 
 % Place cap1 at bottom, cap0 cleanly ABOVE cap1 with generous 0.36cm gap!
-\node[box=oiOrange, text width=7.80cm, minimum height=1.22cm, anchor=south] (cap1)
-  at ($(Bvt.east |- AbottomY) + (0.65cm, 0)$) {
+\node[box=oiOrange, text width=6.45cm, minimum height=1.22cm, anchor=south] (cap1)
+  at ($(Bvt.east |- AbottomY) + (0.45cm, 0)$) {
   \btitle{Minimal Contradiction $T_1$ ($y = 1$)}\\[2pt]
   ``A \textcolor{oiOrange}{\textbf{metal}} bench sits beside a green tree.''
 };
 
-\node[box=oiGreen, text width=7.80cm, minimum height=1.22cm, above=0.36cm of cap1] (cap0) {
+\node[box=oiGreen, text width=6.45cm, minimum height=1.22cm, above=0.36cm of cap1] (cap0) {
   \btitle{Aligned Caption $T_0$ ($y = 0$)}\\[2pt]
   ``A \textcolor{oiGreen}{\textbf{wooden}} bench sits beside a green tree.''
 };

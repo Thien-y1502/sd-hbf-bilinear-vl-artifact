@@ -91,10 +91,10 @@ def main() -> None:
 
     fig, (ax0, ax1) = plt.subplots(
         1, 2,
-        figsize=(preset["width_2col"], 4.45),
-        gridspec_kw={"width_ratios": [1.30, 1.0]},
-        constrained_layout=True,
+        figsize=(preset["width_2col"], 4.35),
+        gridspec_kw={"width_ratios": [1.22, 1.0]},
     )
+    fig.subplots_adjust(wspace=0.33, top=0.72, bottom=0.16, left=0.095, right=0.985)
 
     # Panel (a): Stage 2 ABS-E/O probes + Stage 3 SIGNED_EO probes + Stage 1 probe
     ax0.axhline(0.50, color=qk.OI["grey"], linestyle="--", linewidth=1.0, label="Chance (0.50)")
@@ -153,15 +153,18 @@ def main() -> None:
     qk.style_axes(ax0, grid="")
     ax0.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
 
-    qk.ortho_callout(
+    qk.add_clean_lateral_callout(
         ax0,
-        r"Sign retention:" + "\n" + r"$0.805$ / $0.822$",
         xy=(1.16, 0.8221),
-        xytext=(0.45, 0.655),
+        xytext=(0.75, 0.655),
+        text=r"Sign retention:" + "\n" + r"$0.805$ / $0.822$",
         color=qk.OI["orange"],
-        mode="vh",
-        fontsize=9.0,
+        side="left",
+        shrinkB=5.5,
+        fontsize=8.8,
+        bold=True,
     )
+    qk.place_panel_top_legend(ax0, ncol=2, fontsize=8.5, pad=6.0, columnspacing=0.65)
 
     # Panel (b): Image-centered paired odd-norm positive fraction
     xs_b = np.arange(len(STAGE2_SEEDS))
@@ -173,10 +176,10 @@ def main() -> None:
     # Stage 3 ABS_EO scalar_hm_l2 pair_acc references
     s3_v_pa = p3[("vitb32", "ABS_EO", "CLASH_confirm", "scalar_hm_l2", "hm_l2")][2]
     s3_s_pa = p3[("siglip_b16", "ABS_EO", "CLASH_confirm", "scalar_hm_l2", "hm_l2")][2]
-    ax1.scatter([4.95], [s3_v_pa], color=qk.OI["green"], marker="s", s=38, zorder=4, label=f"Stg. 3 ViT-B/32 ({s3_v_pa:.3f})")
+    ax1.scatter([4.95], [s3_v_pa], color=qk.OI["green"], marker="s", s=38, zorder=4, label=f"Stg. 3 ViT ({s3_v_pa:.3f})")
     ax1.scatter([5.30], [s3_s_pa], color=qk.OI["purple"], marker="D", s=38, zorder=4, label=f"Stg. 3 SigLIP ({s3_s_pa:.3f})")
 
-    ax1.plot(xs_b, ys_b, color=qk.OI["orange"], marker="o", linewidth=1.65, markersize=5.5, zorder=3)
+    ax1.plot(xs_b, ys_b, color=qk.OI["orange"], marker="o", linewidth=1.65, markersize=5.5, label="Stg. 2 per-seed", zorder=3)
     ax1.set_xticks(list(xs_b) + [5.12])
     ax1.set_xticklabels([str(r["seed"]) for r in STAGE2_SEEDS] + ["Stg. 3"])
     ax1.set_xlim(-0.45, 5.75)
@@ -185,16 +188,18 @@ def main() -> None:
     ax1.set_ylabel(r"$P(\|h_-^{\mathrm{conflict}}\|_2 > \|h_-^{\mathrm{aligned}}\|_2)$")
     ax1.set_title("(b) Image-Centered Paired Odd-Norm Fraction")
     qk.style_axes(ax1, grid="both")
-    qk.place_top_legend(fig, ncol=4, y=1.01, fontsize=8.6)
+    qk.place_panel_top_legend(ax1, ncol=2, fontsize=8.5, pad=6.0, columnspacing=0.55)
 
-    qk.ortho_callout(
+    qk.add_clean_lateral_callout(
         ax1,
-        r"Seed 31415: $0.496$" + "\n(crosses parity)",
         xy=(3.0, 0.4961),
-        xytext=(3.2, 0.549),
+        xytext=(0.05, 0.474),
+        text=r"Seed 31415: $0.496$" + "\n(crosses parity)",
         color=qk.OI["slate"],
-        mode="vh",
-        fontsize=9.0,
+        side="right",
+        shrinkB=5.5,
+        fontsize=8.6,
+        bold=True,
     )
 
     qk.export_figure(

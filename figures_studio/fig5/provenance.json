@@ -2,39 +2,35 @@
   "stem": "fig5",
   "preset": "ieee_journal",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T03:09:10.314943+00:00",
+  "generated_utc": "2026-12-09T05:39:39.155177+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig5.pdf",
-      "sha256": "86fc5bc94e6c3143a3a2f432e44c0937f1c6526622396de9961ce0aeda9d7119"
+      "sha256": "47e17569e0c8b50742ef9693c2a1263c5fca0f2f953733036cdab223b9250a4e"
     },
     "svg": {
       "file": "fig5.svg",
-      "sha256": "5cf3ab9ee7f45291e3c1868b25f153e95a99b40a57d3066b3304d529087f4244"
+      "sha256": "8ad67895dc301197b356dc1cc422de3c1730302b5ba8f62b1ae2004a74ca3c33"
     },
     "png": {
       "file": "fig5.png",
-      "sha256": "681cd49bcb68d569e7cf5ee02a57473770a6e5fc2fe5d6fe37fe66976d4347d7"
+      "sha256": "9cafa8e5830cdd733af02a8e3b2ccf9f1c3ff0b68677beaa631c626c55870d39"
     }
   },
   "source_csvs": [
     {
       "path": "plot_data.csv",
-      "sha256": "db5d434d116f3989def2477a5a44ee1e23589a173f43ce4162bf7a4360dde5a2"
+      "sha256": "b17dc16c850fa3ac7cd393f6396801d317b9f62d5c863e41792fe433339a9da8"
     },
     {
-      "path": "sugarcrepe_external_results.csv",
-      "sha256": "f4d47c62b451df52d536425f8a46d460349b2e07c16941f7c7be1ec4adc70a87"
+      "path": "stage3_summary.csv",
+      "sha256": "899dc70cbbe5115201d29fc46825a473cb56a2ee6e73b40d1d3a41345873998b"
     },
     {
-      "path": "phase2b_objective_alignment.csv",
-      "sha256": "57470a6a0ea259628d800c55cf4c099d33a4df5c3f1508d7ae6fe30eeb14d379"
-    },
-    {
-      "path": "alpha_ablation_phase1_5.csv",
-      "sha256": "622ae8181f9d89b9934483d00119c201ffeac92117a1423d7fccf7c813af7e84"
+      "path": "stage3_cuda_latency_b256.csv",
+      "sha256": "d3da454f780832dc8e0e0dbf0a6d0602021982f53e320eb19cec4041e0190b67"
     }
   ],
-  "notes": "Stage 1 SugarCrepe external boundary, Phase 2B ranking control, and Phase 1.5 alpha ablation."
+  "notes": "Parameter-AUROC Pareto landscape (Stage 2 + Stage 3) and RTX A2000 CUDA batch-256 head latency."
 }

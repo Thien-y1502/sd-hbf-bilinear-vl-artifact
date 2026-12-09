@@ -19,128 +19,135 @@ import q1_figure_kit as qk
 
 OUT_DIR = Path(__file__).resolve().parent
 PAPER_DIR = OUT_DIR.parents[1]
-RES_DIR = PAPER_DIR / "experiments" / "results"
+FROZEN_DIR = PAPER_DIR / "reproducibility" / "frozen_sdhbf" / "SD_HBF_LOCKED_EXPERIMENT_PACKAGE_2026-09-15" / "tables"
+SC_CSV = FROZEN_DIR / "sugarcrepe_external_results.csv"
+P2B_CSV = FROZEN_DIR / "phase2b_objective_alignment.csv"
+ALPHA_CSV = FROZEN_DIR / "alpha_ablation_phase1_5.csv"
 OVERLEAF_PDF = PAPER_DIR / "overleaf_package" / "fig6.pdf"
-
-SWEEP_ROWS = [
-    ("MUTAN (Stg. 2)", 296129, 0.811935),
-    ("MUTAN (Stg. 2)", 369857, 0.814401),
-    ("MUTAN (Stg. 2)", 443585, 0.816489),
-    ("MUTAN (Stg. 2)", 591041, 0.818001),
-    ("MFB (Stg. 2)", 295937, 0.808814),
-    ("MFB (Stg. 2)", 369665, 0.811592),
-    ("MFB (Stg. 2)", 443393, 0.813006),
-    ("MFB (Stg. 2)", 590849, 0.814281),
-    ("BLOCK (Stg. 2)", 305345, 0.808911),
-    ("BLOCK (Stg. 2)", 388289, 0.813184),
-    ("BLOCK (Stg. 2)", 471233, 0.811893),
-    ("BLOCK (Stg. 2)", 554177, 0.812659),
-    ("MCB (Stg. 2)", 295937, 0.806406),
-    ("MCB (Stg. 2)", 328705, 0.810006),
-    ("MCB (Stg. 2)", 394241, 0.811377),
-    ("MCB (Stg. 2)", 459777, 0.813086),
-]
 
 
 def main() -> None:
     preset = qk.apply_style("ieee_journal", base_font=9.8, title_font=10.2, tick_font=9.0, legend_font=9.0)
 
-    s3_sum_p = RES_DIR / "stage3_summary.csv"
-    s3_lat_p = RES_DIR / "stage3_cuda_latency_b256.csv"
-
-    s3_rows = list(csv.DictReader(s3_sum_p.open(newline="", encoding="utf-8")))
-    lat_rows = list(csv.DictReader(s3_lat_p.open(newline="", encoding="utf-8")))
+    with SC_CSV.open(newline="", encoding="utf-8") as f:
+        sc_rows = list(csv.DictReader(f))
+    with P2B_CSV.open(newline="", encoding="utf-8") as f:
+        p2b_rows = {r["model"]: r for r in csv.DictReader(f)}
+    with ALPHA_CSV.open(newline="", encoding="utf-8") as f:
+        alpha_rows = list(csv.DictReader(f))
 
     csv_p = OUT_DIR / "plot_data.csv"
     out_rows = []
-    for s, p, a in SWEEP_ROWS:
-        out_rows.append({"panel": "a", "series": s, "params": p, "value": a})
-    out_rows.append({"panel": "a", "series": "ABS-E/O (Stg. 2, 10s)", "params": 339137, "value": 0.810196})
-    for r in s3_rows:
-        if r["model"] in {"MUTAN_r1", "MUTAN_r5", "MFB_f2", "BLOCK_r1", "ABS_EO", "RAW_BIDIR"}:
-            out_rows.append({"panel": "a", "series": f"Stg. 3 {r['backbone']} {r['model']}", "params": r["trainable_params"], "value": r["clash_confirm_auroc_mean"]})
-    for r in lat_rows:
-        out_rows.append({"panel": "b", "series": f"d0={r['d0']} {r['model']}", "params": r["trainable_params"], "value": r["b256_median_ms"]})
+    for r in sc_rows:
+        m = r["model"]
+        ranked = p2b_rows[m]["ranked_sugar_pair_acc"] if m in p2b_rows else ""
+        out_rows.append({
+            "panel": "a", "name": m,
+            "metric_primary": r["sugarcrepe_pair_acc_mean"], "std_primary": r["sugarcrepe_pair_acc_std"],
+            "metric_secondary": ranked, "std_secondary": "",
+        })
+    for r in alpha_rows:
+        out_rows.append({
+            "panel": "b", "name": r["variant"],
+            "metric_primary": r["val_auc_mean"], "std_primary": r["val_auc_std"],
+            "metric_secondary": r["test_auc_mean"], "std_secondary": r["test_auc_std"],
+        })
     with csv_p.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["panel", "series", "params", "value"])
+        w = csv.DictWriter(f, fieldnames=["panel", "name", "metric_primary", "std_primary", "metric_secondary", "std_secondary"])
         w.writeheader()
         w.writerows(out_rows)
 
     fig, (ax0, ax1) = plt.subplots(
         1, 2,
-        figsize=(preset["width_2col"], 4.55),
-        gridspec_kw={"width_ratios": [1.15, 1.0]},
-        constrained_layout=True,
+        figsize=(preset["width_2col"], 4.30),
+        gridspec_kw={"width_ratios": [1.18, 1.0]},
     )
+    fig.subplots_adjust(wspace=0.35, top=0.72, bottom=0.14, left=0.125, right=0.985)
 
-    styles = {
-        "MUTAN (Stg. 2)": (qk.OI["blue"], "o", "-"),
-        "MFB (Stg. 2)": (qk.OI["green"], "s", "--"),
-        "BLOCK (Stg. 2)": (qk.OI["gold"], "^", "-."),
-        "MCB (Stg. 2)": (qk.OI["purple"], "D", ":"),
-    }
-    for ser, (col, mk, ls) in styles.items():
-        pts = [(p / 1e3, a) for s, p, a in SWEEP_ROWS if s == ser]
-        ax0.plot([x for x, _ in pts], [y for _, y in pts], color=col, marker=mk, linestyle=ls, label=ser, zorder=3)
+    order = ["CLIP-cosine", "MUTAN", "BLOCK", "SD-HBF", "MFB", "MCB", "Text-only control"]
+    sc_map = {r["model"]: r for r in sc_rows}
+    y_idx = np.arange(len(order))
 
-    ax0.scatter([339.137], [0.810196], color=qk.OI["orange"], marker="*", s=130, zorder=5, label="Stg. 2 ABS-E/O (10s)")
+    for i, m in enumerate(order):
+        r = sc_map[m]
+        bce_val = float(r["sugarcrepe_pair_acc_mean"])
+        bce_std = float(r["sugarcrepe_pair_acc_std"]) if r["sugarcrepe_pair_acc_std"] else 0.0
+        col = qk.OI["green"] if m == "CLIP-cosine" else (qk.OI["orange"] if m == "SD-HBF" else (qk.OI["grey"] if "Text" in m else qk.OI["blue"]))
+        mk = "^" if m == "CLIP-cosine" else ("D" if m == "SD-HBF" else ("x" if "Text" in m else "o"))
 
-    # Overlay Stage 3 SigLIP-B/16 MUTAN frontier + ABS-E/O (5s)
-    sig_map = {r["model"]: (int(r["trainable_params"]) / 1e3, float(r["clash_confirm_auroc_mean"])) for r in s3_rows if r["backbone"] == "siglip_b16"}
-    ax0.plot(
-        [sig_map["MUTAN_r1"][0], sig_map["MUTAN_r5"][0]],
-        [sig_map["MUTAN_r1"][1], sig_map["MUTAN_r5"][1]],
-        color=qk.OI["black"], marker="P", linestyle="-", linewidth=1.6, label="Stg. 3 SigLIP MUTAN", zorder=4,
-    )
-    ax0.scatter([sig_map["ABS_EO"][0]], [sig_map["ABS_EO"][1]], color=qk.OI["orange"], marker="X", s=80, zorder=5, label="Stg. 3 SigLIP ABS-E/O")
+        if bce_std > 0:
+            ax0.errorbar(
+                bce_val, i - 0.14 if m in p2b_rows else i, xerr=bce_std,
+                fmt=mk, color=col, ecolor=col, capsize=3.0, markersize=5.5,
+                label="BCE-only (5s)" if m == "MUTAN" else ("SD-HBF BCE" if m == "SD-HBF" else None),
+                zorder=3,
+            )
+        else:
+            ax0.scatter([bce_val], [i], color=col, marker=mk, s=46,
+                        label="CLIP cosine" if m == "CLIP-cosine" else ("Text-only" if "Text" in m else None),
+                        zorder=3)
 
-    ax0.set_xlim(270, 725)
-    ax0.set_ylim(0.804, 0.844)
-    ax0.set_xlabel("Trainable Parameters (thousands)")
-    ax0.set_ylabel("CLASH Confirmation AUROC")
-    ax0.set_title("(a) Parameter\u2013AUROC Pareto Landscape")
-    qk.style_axes(ax0, grid="both")
+        if m in p2b_rows:
+            rk_val = float(p2b_rows[m]["ranked_sugar_pair_acc"])
+            ax0.scatter(
+                [rk_val], [i + 0.16], color=qk.OI["purple"], marker="s", s=36,
+                label="Phase 2B ranked" if m == "MUTAN" else None, zorder=3,
+            )
+            ax0.plot([bce_val, rk_val], [i - 0.14, i + 0.16], color=qk.OI["purple"], linestyle="--", linewidth=1.0, zorder=2)
 
-    qk.ortho_callout(
+    ax0.axvline(0.50, color=qk.OI["grey"], linestyle=":", linewidth=1.0, label="Chance (0.50)")
+    ax0.set_yticks(y_idx)
+    ax0.set_yticklabels(["CLIP cosine", "MUTAN", "BLOCK", "SD-HBF", "MFB", "MCB", "Text-only"])
+    ax0.invert_yaxis()
+    ax0.set_xlim(0.47, 0.85)
+    ax0.set_xlabel(r"SugarCrepe Pairwise Accuracy ($7{,}511$ pairs)")
+    ax0.set_title("(a) Stage 1 SugarCrepe & Phase 2B Ranking")
+    qk.style_axes(ax0, grid="")
+    ax0.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
+    qk.place_panel_top_legend(ax0, ncol=3, fontsize=8.5, pad=6.0, columnspacing=0.55)
+
+    qk.add_clean_lateral_callout(
         ax0,
-        r"MUTAN-r1 dominates" + "\n" + r"ABS-E/O ($296\mathrm{k}$ / $394\mathrm{k}$)",
-        xy=(sig_map["MUTAN_r1"][0], sig_map["MUTAN_r1"][1]),
-        xytext=(575, 0.8335),
-        color=qk.OI["black"],
-        mode="hv",
-        fontsize=9.0,
+        xy=(0.6541, 3.16),
+        xytext=(0.735, 2.30),
+        text=r"Ranking drops all 3" + "\n" + r"($p = 0.969$)",
+        color=qk.OI["purple"],
+        side="right",
+        shrinkB=5.5,
+        fontsize=8.6,
+        bold=True,
     )
 
-    # Panel (b): CUDA batch-256 head median latency (d0=512 vs d0=768)
-    lat_models = ["MUTAN_r1", "MUTAN_r5", "MFB_f2", "BLOCK_r1", "SIGNED_EO", "ABS_EO", "RAW_BIDIR", "ORBIT_AVG"]
-    lat_labels = ["MUTAN-r1", "MUTAN-r5", "MFB-f2", "BLOCK-r1", "SIGNED-E/O", "ABS-E/O", "RAW-BIDIR", "ORBIT-AVG"]
-    lat_map = {(int(r["d0"]), r["model"]): float(r["b256_median_ms"]) for r in lat_rows}
+    ya = np.arange(len(alpha_rows))
+    val_m = [float(r["val_auc_mean"]) for r in alpha_rows]
+    val_s = [float(r["val_auc_std"]) for r in alpha_rows]
+    tst_m = [float(r["test_auc_mean"]) for r in alpha_rows]
+    tst_s = [float(r["test_auc_std"]) for r in alpha_rows]
 
-    yb = np.arange(len(lat_models))
-    h = 0.36
-    v512 = [lat_map[(512, m)] for m in lat_models]
-    v768 = [lat_map[(768, m)] for m in lat_models]
+    ax1.errorbar(val_m, ya - 0.14, xerr=val_s, fmt="o", color=qk.OI["blue"], ecolor=qk.OI["blue"], capsize=3.0, markersize=5.2, label="Val AUROC (3s)", zorder=3)
+    ax1.errorbar(tst_m, ya + 0.14, xerr=tst_s, fmt="s", color=qk.OI["orange"], ecolor=qk.OI["orange"], capsize=3.0, markersize=5.0, label="Dev Test AUROC (3s)", zorder=3)
 
-    ax1.barh(yb - h / 2, v512, height=h, color=qk.OI["blue"], label=r"ViT-B/32 ($d_0=512$)")
-    ax1.barh(yb + h / 2, v768, height=h, color=qk.OI["orange"], label=r"SigLIP ($d_0=768$)")
-    ax1.set_yticks(yb)
-    ax1.set_yticklabels(lat_labels)
+    ax1.set_yticks(ya)
+    ax1.set_yticklabels([r["variant"].replace("alpha", r"$\alpha$") for r in alpha_rows])
     ax1.invert_yaxis()
-    ax1.set_xlim(0.0, 2.05)
-    ax1.set_xlabel("CUDA Batch-256 Median Latency (ms)")
-    ax1.set_title("(b) RTX A2000 Head Latency Profile")
+    ax1.set_xlim(0.766, 0.802)
+    ax1.set_ylim(6.45, -1.02)
+    ax1.set_xlabel(r"Stage 1 Phase 1.5 AUROC ($\mathrm{mean} \pm 1\,\mathrm{SD}$)")
+    ax1.set_title(r"(b) Pre-Lock $\alpha$-Weighting Ablation")
     qk.style_axes(ax1, grid="")
     ax1.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
-    qk.place_top_legend(fig, ncol=4, y=1.01, fontsize=8.5)
+    qk.place_panel_top_legend(ax1, ncol=2, fontsize=8.5, pad=6.0, columnspacing=0.85)
 
-    qk.ortho_callout(
+    qk.add_clean_lateral_callout(
         ax1,
-        "2-call heads\n" + r"$1.8$" + "\u2013" + r"$2.4\times$ slower",
-        xy=(lat_map[(768, "ABS_EO")], 5.18),
-        xytext=(1.42, 3.0),
-        color=qk.OI["orange"],
-        mode="vh",
-        fontsize=9.0,
+        xy=(0.7938, -0.14),
+        xytext=(0.7675, -0.45),
+        text=r"Frozen $\alpha = 0.25$" + "\n" + r"(Val $0.7938$)",
+        color=qk.OI["blue"],
+        side="right",
+        shrinkB=5.5,
+        fontsize=8.6,
+        bold=True,
     )
 
     qk.export_figure(
@@ -148,10 +155,10 @@ def main() -> None:
         OUT_DIR,
         "fig6",
         overleaf_pdf=OVERLEAF_PDF,
-        source_csvs=[csv_p, s3_sum_p, s3_lat_p],
+        source_csvs=[csv_p, SC_CSV, P2B_CSV, ALPHA_CSV],
         preset="ieee_journal",
         dpi=600,
-        notes="Parameter-AUROC Pareto landscape (Stage 2 + Stage 3) and RTX A2000 CUDA batch-256 head latency.",
+        notes="Stage 1 SugarCrepe external boundary, Phase 2B ranking control, and Phase 1.5 alpha ablation.",
     )
 
 

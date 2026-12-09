@@ -47,130 +47,32 @@
 ]
 
 % =====================================================================
-% PANEL (c) FIRST TO SET UNIFORM TOP & BOTTOM HEIGHTS ACROSS ALL 3 PANELS
+% ROW 1 LEFT: PANEL (a) Z2 Exchange Projectors & Invertibility (Prop. 1)
 % =====================================================================
-\node[box=oiBlue, text width=3.45cm, minimum height=1.35cm] (clashsrc) at (0, 0) {
-  \btitle{CLASH Source}\\[2pt]
-  $18{,}097$ image groups\\
-  {\fontsize{8.5}{9.8}\selectfont Grouped by COCO ID}
+\node[box=oiBlue, text width=3.10cm, minimum height=1.40cm] (xvec) at (0, 0) {
+  \btitle{$\mathbf{x} = [\mathbf{B}_{vt};\,\mathbf{B}_{tv}]$}\\[2pt]
+  Ordered pair ($\mathbb{R}^{2u}$)
 };
 
-\coordinate (Cbus) at ($(clashsrc.east) + (0.38cm, 0)$);
-\node[box=oiGreen, text width=4.25cm, minimum height=0.76cm, anchor=west] (trsplit)
-  at ($(Cbus |- clashsrc.center) + (0.38cm, 1.06cm)$) {
-  \btitle{Train: $12{,}667$ imgs} ($25{,}334$ rows)
-};
-\node[box=oiGold, text width=4.25cm, minimum height=0.76cm, anchor=west] (vasplit)
-  at ($(Cbus |- clashsrc.center) + (0.38cm, 0.00cm)$) {
-  \btitle{Val: $2{,}715$ imgs} ($5{,}430$ rows)
-};
-\node[box=oiPurple, text width=4.25cm, minimum height=0.76cm, anchor=west] (cfsplit)
-  at ($(Cbus |- clashsrc.center) + (0.38cm, -1.06cm)$) {
-  \btitle{Confirm: $2{,}715$ imgs} ($5{,}430$ rows)
-};
-
-\draw[line width=1.1pt, oiBlue] (clashsrc.east) -- (Cbus |- clashsrc.center);
-\draw[line width=1.1pt, oiBlue] (Cbus |- trsplit.center) -- (Cbus |- cfsplit.center);
-\draw[oarr, oiGreen]  (Cbus |- trsplit.center) -- (trsplit.west);
-\draw[oarr, oiGold]   (Cbus |- vasplit.center) -- (vasplit.west);
-\draw[oarr, oiPurple] (Cbus |- cfsplit.center) -- (cfsplit.west);
-
-\node[box=oiSlate, text width=3.45cm, minimum height=0.98cm, anchor=north west] (legacy)
-  at ($(clashsrc.west |- cfsplit.south) + (0, -0.34cm)$) {
-  \btitle{Legacy $1{,}289$ IDs}\\[1pt]
-  {\fontsize{8.5}{9.8}\selectfont Excluded from all splits}
-};
-
-\node[box=oiOrange, text width=4.25cm, minimum height=0.98cm, anchor=north west] (extsplit)
-  at ($(cfsplit.south west) + (0, -0.34cm)$) {
-  \btitle{External Unpooled Stages}\\[1pt]
-  {\fontsize{8.4}{9.8}\selectfont Stg.~1 SugarCrepe ($7{,}511$)}\\
-  {\fontsize{8.4}{9.8}\selectfont Stg.~3 ARO ($52{,}685$) / Wino ($400$)}
-};
-
-\node[hdr, text=oiSlate] (Ctitle) at ($(trsplit.north -| clashsrc.west) + (0, 0.44cm)$)
-  {(c) Leakage-Resistant \& External Splits};
-\begin{scope}[on background layer]
-  \node[panel=oiSlate, fit=(Ctitle)(clashsrc)(trsplit)(vasplit)(cfsplit)(legacy)(extsplit)] (PanelC) {};
-\end{scope}
-
-% =====================================================================
-% PANEL (b): 2D Quotient Sign Collapse (Propositions 3 & 4)
-% =====================================================================
-\coordinate (Bcenter) at ($(PanelC.west) + (-3.95cm, 0.30cm)$);
-
-\begin{scope}[shift={(Bcenter)}]
-  \draw[->, line width=0.85pt, oiSlate!75] (-2.10, 0) -- (2.25, 0)
-    node[right, font=\rmfamily\fontsize{8.8}{10}\selectfont] {$h_{-,1}$};
-  \draw[->, line width=0.85pt, oiSlate!75] (0, -1.32) -- (0, 1.46)
-    node[left=2pt, font=\rmfamily\fontsize{8.8}{10}\selectfont] {$h_{-,2}$};
-
-  \coordinate (p11) at (1.28, 0.88);
-  \coordinate (p00) at (-1.28, -0.88);
-  \coordinate (p01) at (-1.28, 0.88);
-  \coordinate (p10) at (1.28, -0.88);
-
-  \draw[dashed, line width=0.8pt, oiSlate!45] (p01) -- (p11) -- (p10) -- (p00) -- cycle;
-
-  \draw[oarr, oiOrange, dashed] (p01) -- ($(p11) + (-0.24, 0)$);
-  \draw[oarr, oiOrange, dashed] (p10) -- ($(p11) + (0, -0.24)$);
-
-  \fill[oiBlue]   (p11) circle (3.2pt);
-  \fill[oiBlue]   (p00) circle (3.2pt);
-  \fill[oiOrange] ($(p01)+(-3pt,-3pt)$) rectangle ($(p01)+(3pt,3pt)$);
-  \fill[oiOrange] ($(p10)+(-3pt,-3pt)$) rectangle ($(p10)+(3pt,3pt)$);
-
-  \draw[oiGreen, line width=1.6pt] ($(p11)+(0, 0.21)$) -- ($(p11)+(0.21, 0)$) -- ($(p11)+(0, -0.21)$) -- ($(p11)+(-0.21, 0)$) -- cycle;
-
-  \node[font=\rmfamily\fontsize{8.7}{10}\selectfont\bfseries, text=oiGreen, anchor=south] at ($(p11)+(0.12, 0.23)$) {$(a,b)\mapsto(|a|,|b|)$};
-  \node[font=\rmfamily\fontsize{8.7}{10}\selectfont\bfseries, text=oiBlue,   anchor=north] at ($(p00)+(0, -0.10)$) {$(-a,-b)$};
-  \node[font=\rmfamily\fontsize{8.7}{10}\selectfont\bfseries, text=oiOrange, anchor=south] at ($(p01)+(0, 0.12)$) {$(-a,b)$};
-  \node[font=\rmfamily\fontsize{8.7}{10}\selectfont\bfseries, text=oiOrange, anchor=north] at ($(p10)+(0, -0.10)$) {$(a,-b)$};
-
-  \node[box=oiSlate, text width=6.45cm, minimum height=0.98cm, anchor=south, font=\rmfamily\fontsize{8.5}{10.2}\selectfont] (bleg)
-    at (0, 0 |- extsplit.south) {
-    {\color{oiBlue}$\bullet$ Orbit~1: $\{(a,b),(-a,-b)\}$}\;\;
-    {\color{oiOrange}$\blacksquare$ Orbit~2: $\{(-a,b),(a,-b)\}$}\\[1.5pt]
-    {\color{oiGreen}$\lozenge$ \textsc{abs-e/o}}: merges $2^k$ sign patterns ($2^{k-1}$ orbits, $k\ge 2$)
-  };
-  \node[coordinate] (Bleft) at (-3.35, 0) {};
-  \node[coordinate] (Bright) at (3.35, 0) {};
-\end{scope}
-
-\node[hdr, text=oiSlate] (Btitle) at (Bleft |- Ctitle.west)
-  {(b) Quotient Sign Collapse (Props.~3 \& 4)};
-\begin{scope}[on background layer]
-  \node[panel=oiSlate, fit=(Btitle)(Bleft)(Bright)(bleg)(extsplit.south -| Bleft)] (PanelB) {};
-\end{scope}
-
-% =====================================================================
-% PANEL (a): Z2 Exchange Projectors & Invertibility (Proposition 1)
-% =====================================================================
-\node[box=oiPurple, text width=3.05cm, minimum height=1.55cm, anchor=east] (invbox)
-  at ($(PanelB.west) + (-0.68cm, 0.50cm)$) {
-  \btitle{Exact Inverse}\\[2pt]
-  $\mathbf{B}_{vt} = \mathbf{h}_+ + \mathbf{h}_-$\\
-  $\mathbf{B}_{tv} = \mathbf{h}_+ - \mathbf{h}_-$\\[2pt]
-  {\fontsize{8.4}{9.8}\selectfont Symm./skew $A_k$}
-};
-
-\coordinate (Abus2) at ($(invbox.west) + (-0.42cm, 0)$);
-\node[box=oiGreen, text width=2.70cm, minimum height=1.08cm, anchor=east] (pplus)
-  at ($(Abus2 |- invbox.center) + (-0.42cm, 0.78cm)$) {
+\coordinate (Abus1) at ($(xvec.east) + (0.48cm, 0)$);
+\node[box=oiGreen, text width=2.85cm, minimum height=1.10cm, anchor=west] (pplus)
+  at ($(Abus1 |- xvec.center) + (0.48cm, 0.80cm)$) {
   \btitle{$\Pi_+ \mathbf{x} \to \mathbf{h}_+$}\\[2pt]
   $S\mathbf{h}_+ = \mathbf{h}_+$
 };
-\node[box=oiOrange, text width=2.70cm, minimum height=1.08cm, anchor=east] (pminus)
-  at ($(Abus2 |- invbox.center) + (-0.42cm, -0.78cm)$) {
+\node[box=oiOrange, text width=2.85cm, minimum height=1.10cm, anchor=west] (pminus)
+  at ($(Abus1 |- xvec.center) + (0.48cm, -0.80cm)$) {
   \btitle{$\Pi_- \mathbf{x} \to \mathbf{h}_-$}\\[2pt]
   $S\mathbf{h}_- = -\mathbf{h}_-$
 };
 
-\coordinate (Abus1) at ($(pplus.west) + (-0.48cm, 0)$);
-\node[box=oiBlue, text width=2.85cm, minimum height=1.35cm, anchor=east] (xvec)
-  at ($(Abus1 |- invbox.center) + (-0.42cm, 0)$) {
-  \btitle{$\mathbf{x} = [\mathbf{B}_{vt};\,\mathbf{B}_{tv}]$}\\[2pt]
-  Ordered pair ($\mathbb{R}^{2u}$)
+\coordinate (Abus2) at ($(pplus.east) + (0.42cm, 0)$);
+\node[box=oiPurple, text width=3.20cm, minimum height=1.55cm, anchor=west] (invbox)
+  at ($(Abus2 |- xvec.center) + (0.42cm, 0)$) {
+  \btitle{Exact Inverse}\\[2pt]
+  $\mathbf{B}_{vt} = \mathbf{h}_+ + \mathbf{h}_-$\\
+  $\mathbf{B}_{tv} = \mathbf{h}_+ - \mathbf{h}_-$\\[2pt]
+  {\fontsize{8.4}{9.8}\selectfont Symm./skew $A_k$}
 };
 
 \draw[line width=1.1pt, oiBlue] (xvec.east) -- (Abus1 |- xvec.center);
@@ -186,16 +88,119 @@
 \draw[oarr, oiPurple] (Abus2 |- invbox.center) -- (invbox.west);
 
 \path let \p1=(xvec.west), \p2=(invbox.east), \n1={\x2-\x1-11pt} in
-  node[box=oiSlate, text width=\n1, minimum height=0.98cm, anchor=south west] (afoot)
-  at (xvec.west |- extsplit.south) {
+  node[box=oiSlate, text width=\n1, minimum height=0.98cm, anchor=north west] (afoot)
+  at ($(xvec.west |- pminus.south) + (0, -1.25cm)$) {
   \btitle{Invertible Reparameterization:}\\[1pt]
   Zero information loss between $(\mathbf{B}_{vt},\mathbf{B}_{tv})$ and $(\mathbf{h}_+,\mathbf{h}_-)$ prior to $|\cdot|$ or $\psi$.
 };
 
-\node[hdr, text=oiSlate] (Atitle) at (xvec.west |- Ctitle.west)
+\node[hdr, text=oiSlate] (Atitle) at ($(xvec.west |- pplus.north) + (0, 0.44cm)$)
   {(a) $\mathbb{Z}_2$ Projectors (Proposition~1)};
 \begin{scope}[on background layer]
   \node[panel=oiSlate, fit=(Atitle)(xvec)(pplus)(pminus)(invbox)(afoot)] (PanelA) {};
+\end{scope}
+
+% =====================================================================
+% ROW 1 RIGHT: PANEL (b) 2D Quotient Sign Collapse (Props. 3 & 4)
+% =====================================================================
+\coordinate (Bcenter) at ($(PanelA.east) + (4.25cm, 0.42cm)$);
+
+\begin{scope}[shift={(Bcenter)}]
+  \draw[->, line width=0.85pt, oiSlate!75] (-2.15, 0) -- (2.30, 0)
+    node[right, font=\rmfamily\fontsize{8.8}{10}\selectfont] {$h_{-,1}$};
+  \draw[->, line width=0.85pt, oiSlate!75] (0, -1.28) -- (0, 1.44)
+    node[left=2pt, font=\rmfamily\fontsize{8.8}{10}\selectfont] {$h_{-,2}$};
+
+  \coordinate (p11) at (1.30, 0.86);
+  \coordinate (p00) at (-1.30, -0.86);
+  \coordinate (p01) at (-1.30, 0.86);
+  \coordinate (p10) at (1.30, -0.86);
+
+  \draw[dashed, line width=0.8pt, oiSlate!45] (p01) -- (p11) -- (p10) -- (p00) -- cycle;
+  \draw[oarr, oiOrange, dashed] (p01) -- ($(p11) + (-0.24, 0)$);
+  \draw[oarr, oiOrange, dashed] (p10) -- ($(p11) + (0, -0.24)$);
+
+  \fill[oiBlue]   (p11) circle (3.2pt);
+  \fill[oiBlue]   (p00) circle (3.2pt);
+  \fill[oiOrange] ($(p01)+(-3pt,-3pt)$) rectangle ($(p01)+(3pt,3pt)$);
+  \fill[oiOrange] ($(p10)+(-3pt,-3pt)$) rectangle ($(p10)+(3pt,3pt)$);
+
+  \draw[oiGreen, line width=1.6pt] ($(p11)+(0, 0.21)$) -- ($(p11)+(0.21, 0)$) -- ($(p11)+(0, -0.21)$) -- ($(p11)+(-0.21, 0)$) -- cycle;
+
+  \node[font=\rmfamily\fontsize{8.7}{10}\selectfont\bfseries, text=oiGreen, anchor=south] at ($(p11)+(0.12, 0.23)$) {$(a,b)\mapsto(|a|,|b|)$};
+  \node[font=\rmfamily\fontsize{8.7}{10}\selectfont\bfseries, text=oiBlue,   anchor=north] at ($(p00)+(0, -0.10)$) {$(-a,-b)$};
+  \node[font=\rmfamily\fontsize{8.7}{10}\selectfont\bfseries, text=oiOrange, anchor=south] at ($(p01)+(0, 0.12)$) {$(-a,b)$};
+  \node[font=\rmfamily\fontsize{8.7}{10}\selectfont\bfseries, text=oiOrange, anchor=north] at ($(p10)+(0, -0.10)$) {$(a,-b)$};
+
+  \node[box=oiSlate, text width=6.60cm, minimum height=0.98cm, anchor=south, font=\rmfamily\fontsize{8.5}{10.2}\selectfont] (bleg)
+    at (0, 0 |- afoot.south) {
+    {\color{oiBlue}$\bullet$ Orbit~1: $\{(a,b),(-a,-b)\}$}\;\;
+    {\color{oiOrange}$\blacksquare$ Orbit~2: $\{(-a,b),(a,-b)\}$}\\[1.5pt]
+    {\color{oiGreen}$\lozenge$ \textsc{abs-e/o}}: merges $2^k$ sign patterns ($2^{k-1}$ orbits, $k\ge 2$)
+  };
+  \node[coordinate] (Bleft) at (-3.45, 0) {};
+  \node[coordinate] (Bright) at (3.45, 0) {};
+\end{scope}
+
+\node[hdr, text=oiSlate] (Btitle) at (Bleft |- Atitle.west)
+  {(b) Quotient Sign Collapse (Props.~3 \& 4)};
+\begin{scope}[on background layer]
+  \node[panel=oiSlate, fit=(Btitle)(Bleft)(Bright)(bleg)(afoot.south -| Bleft)] (PanelB) {};
+\end{scope}
+
+% =====================================================================
+% ROW 2 FULL WIDTH (Flush with PanelA.west -> PanelB.east): PANEL (c)
+% =====================================================================
+\coordinate (CtopY) at ($(PanelA.south) + (0, -0.78cm)$);
+
+\node[box=oiBlue, text width=4.05cm, minimum height=1.55cm, anchor=north west] (clashsrc)
+  at ($(xvec.west |- CtopY) + (0, -0.58cm)$) {
+  \btitle{CLASH Source}\\[2pt]
+  $18{,}097$ image groups\\
+  {\fontsize{8.5}{9.8}\selectfont Grouped by COCO ID}
+};
+
+\coordinate (Cbus) at ($(clashsrc.east) + (0.48cm, 0)$);
+\node[box=oiGreen, text width=4.85cm, minimum height=0.66cm, anchor=west] (trsplit)
+  at ($(Cbus |- clashsrc.center) + (0.48cm, 0.84cm)$) {
+  \btitle{Train: $12{,}667$ imgs} ($25{,}334$ rows)
+};
+\node[box=oiGold, text width=4.85cm, minimum height=0.66cm, anchor=west] (vasplit)
+  at ($(Cbus |- clashsrc.center) + (0.48cm, 0.00cm)$) {
+  \btitle{Val: $2{,}715$ imgs} ($5{,}430$ rows)
+};
+\node[box=oiPurple, text width=4.85cm, minimum height=0.66cm, anchor=west] (cfsplit)
+  at ($(Cbus |- clashsrc.center) + (0.48cm, -0.84cm)$) {
+  \btitle{Confirm: $2{,}715$ imgs} ($5{,}430$ rows)
+};
+
+\draw[line width=1.1pt, oiBlue] (clashsrc.east) -- (Cbus |- clashsrc.center);
+\draw[line width=1.1pt, oiBlue] (Cbus |- trsplit.center) -- (Cbus |- cfsplit.center);
+\draw[oarr, oiGreen]  (Cbus |- trsplit.center) -- (trsplit.west);
+\draw[oarr, oiGold]   (Cbus |- vasplit.center) -- (vasplit.west);
+\draw[oarr, oiPurple] (Cbus |- cfsplit.center) -- (cfsplit.west);
+
+% Right half of Row 2: Legacy + External Unpooled Stages aligned flush to PanelB.east!
+\node[box=oiSlate, text width=4.15cm, minimum height=1.26cm, anchor=north west] (legacy)
+  at ($(trsplit.north east) + (0.52cm, 0)$) {
+  \btitle{Legacy $1{,}289$ IDs}\\[2pt]
+  {\fontsize{8.5}{9.8}\selectfont Excluded from all splits}
+};
+
+\path let \p1=(legacy.east), \p2=(Bright), \n1={\x2-\x1-0.42cm-11pt} in
+  node[box=oiOrange, text width=\n1, minimum height=1.26cm, anchor=north west] (extsplit)
+  at ($(legacy.north east) + (0.42cm, 0)$) {
+  \hyphenpenalty=10000\exhyphenpenalty=10000
+  \btitle{External Unpooled}\\\btitle{Stages}\\[2pt]
+  {\fontsize{8.4}{9.8}\selectfont Stg.~1 SugarCrepe ($7{,}511$)}\\
+  {\fontsize{8.4}{9.8}\selectfont Stg.~3 ARO ($52{,}685$)}\\
+  {\fontsize{8.4}{9.8}\selectfont Stg.~3 Winoground ($400$)}
+};
+
+\node[hdr, text=oiSlate] (Ctitle) at ($(trsplit.north -| clashsrc.west) + (0, 0.34cm)$)
+  {(c) Leakage-Resistant \& External Evaluation Splits};
+\begin{scope}[on background layer]
+  \node[panel=oiSlate, fit=(Ctitle)(clashsrc)(trsplit)(vasplit)(cfsplit)(legacy)(extsplit)] (PanelC) {};
 \end{scope}
 
 \end{tikzpicture}

@@ -76,10 +76,10 @@ def main() -> None:
 
     fig, (ax0, ax1) = plt.subplots(
         1, 2,
-        figsize=(preset["width_2col"], 4.50),
+        figsize=(preset["width_2col"], 4.45),
         gridspec_kw={"width_ratios": [1.05, 1.15]},
-        constrained_layout=True,
     )
+    fig.subplots_adjust(wspace=0.42, top=0.73, bottom=0.14, left=0.09, right=0.985)
 
     # Panel (a): Zero-shot transfer on ARO VG-Rel, ARO VG-Att, Winoground Group
     x_bench = np.arange(3)
@@ -101,32 +101,41 @@ def main() -> None:
         ax0.scatter(x_bench + dx + 0.025, ys, facecolors=col, edgecolors=col, marker=shp, s=46, label=lbl, zorder=4)
 
     ax0.axhline(0.50, color=qk.OI["grey"], linestyle=":", linewidth=1.0)
+    ax0.scatter([], [], facecolors="white", edgecolors=qk.OI["slate"], marker="o", s=44, linewidths=1.4, label="Hollow: ViT-B/32")
+    ax0.scatter([], [], facecolors=qk.OI["slate"], edgecolors=qk.OI["slate"], marker="o", s=44, label="Filled: SigLIP-B/16")
     ax0.set_xticks(x_bench)
     ax0.set_xticklabels(["ARO VG-Rel\n(Pair Acc.)", "ARO VG-Att\n(Pair Acc.)", "Winoground\n(Group)"])
     ax0.set_xlim(-0.48, 2.48)
-    ax0.set_ylim(0.0, 0.67)
+    ax0.set_ylim(0.0, 0.84)
     ax0.set_ylabel("Zero-Shot Transfer Score")
-    ax0.set_title("(a) ARO Gains vs. Winoground Negative Transfer")
+    ax0.set_title("(a) ARO Gains vs. Winoground Transfer")
     qk.style_axes(ax0, grid="")
     ax0.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
+    qk.place_panel_top_legend(ax0, ncol=3, fontsize=8.5, pad=6.0, columnspacing=0.50, handletextpad=0.25)
 
-    qk.ortho_callout(
+    qk.add_clean_lateral_callout(
         ax0,
-        r"SigLIP VG-Att:" + "\n" + r"$0.620$ vs. $0.556$",
         xy=(0.945, 0.6199),
-        xytext=(0.14, 0.612),
+        xytext=(0.22, 0.755),
+        text=r"SigLIP VG-Att:" + "\n" + r"$0.620$ vs. $0.556$",
         color=qk.OI["orange"],
-        mode="hv",
-        fontsize=9.0,
+        side="right",
+        ha="center",
+        shrinkB=5.5,
+        fontsize=8.6,
+        bold=True,
     )
-    qk.ortho_callout(
+    qk.add_clean_lateral_callout(
         ax0,
-        "Winoground drop\n(" + r"$0.03$" + "\u2013" + r"$0.04 < 0.10$)",
-        xy=(1.785, 0.1025),
-        xytext=(1.70, 0.245),
+        xy=(1.92, 0.040),
+        xytext=(1.88, 0.255),
+        text="Winoground drop\n(" + r"$0.03$" + "\u2013" + r"$0.04 < 0.10$)",
         color=qk.OI["slate"],
-        mode="vh",
-        fontsize=9.0,
+        side="right",
+        ha="center",
+        shrinkB=5.5,
+        fontsize=8.6,
+        bold=True,
     )
 
     # Panel (b): Proposition 3 confirmation (Signed h_- vs |h_-|)
@@ -159,7 +168,7 @@ def main() -> None:
     ax1.set_title(r"(b) Proposition 3: Signed $h_-$ vs. $|h_-|$")
     qk.style_axes(ax1, grid="")
     ax1.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
-    qk.place_top_legend(fig, ncol=3, y=1.01, fontsize=8.6)
+    qk.place_panel_top_legend(ax1, ncol=2, fontsize=8.5, pad=6.0, columnspacing=0.80)
 
     qk.export_figure(
         fig,
