@@ -204,7 +204,7 @@ def main() -> None:
     ax1.set_xlim(-0.0125, 0.0068)
     ax1.set_ylim(4.85, -0.55)
     ax1.set_xticks([-0.012, -0.008, -0.004, 0.000, 0.004])
-    ax1.set_xlabel(r"Paired $\Delta\mathrm{AUROC}$ ($\mathrm{ABS\text{-}E/O} - \mathrm{Comp.}$)")
+    ax1.set_xlabel(r"Paired $\Delta\mathrm{AUROC}$ (ABS-E/O $-$ Comp.)")
     ax1.set_title(r"(b) Paired $95\%$ Bootstrap CIs")
     qk.style_axes(ax1, grid="")
     ax1.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
