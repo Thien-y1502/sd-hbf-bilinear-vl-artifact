@@ -68,7 +68,7 @@ def main() -> None:
 
     fig, (ax0, ax1) = plt.subplots(
         1, 2,
-        figsize=(preset["width_2col"], 3.90),
+        figsize=(preset["width_2col"], 4.55),
         gridspec_kw={"width_ratios": [1.15, 1.0]},
         constrained_layout=True,
     )
@@ -100,7 +100,6 @@ def main() -> None:
     ax0.set_ylabel("CLASH Confirmation AUROC")
     ax0.set_title("(a) Parameter\u2013AUROC Pareto Landscape")
     qk.style_axes(ax0, grid="both")
-    ax0.legend(loc="center", bbox_to_anchor=(0.55, 0.485), ncol=2, fontsize=9.0, columnspacing=0.8, handletextpad=0.4)
 
     qk.ortho_callout(
         ax0,
@@ -132,7 +131,7 @@ def main() -> None:
     ax1.set_title("(b) RTX A2000 Head Latency Profile")
     qk.style_axes(ax1, grid="")
     ax1.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax1.legend(loc="upper right")
+    qk.place_top_legend(fig, ncol=4, y=1.01, fontsize=8.5)
 
     qk.ortho_callout(
         ax1,

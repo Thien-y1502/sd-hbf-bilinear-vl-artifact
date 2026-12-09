@@ -124,7 +124,7 @@ def main() -> None:
 
     fig, (ax0, ax1) = plt.subplots(
         1, 2,
-        figsize=(preset["width_2col"], 4.25),
+        figsize=(preset["width_2col"], 4.65),
         gridspec_kw={"width_ratios": [1.32, 1.0]},
         constrained_layout=True,
     )
@@ -166,7 +166,6 @@ def main() -> None:
         plt.Line2D([0], [0], marker="s", color=qk.OI["green"], linestyle="", markersize=5.0, label="Stg. 3 ViT-B/32 (5s)"),
         plt.Line2D([0], [0], marker="D", color=qk.OI["orange"], linestyle="", markersize=4.8, label="Stg. 3 SigLIP-B/16 (5s)"),
     ]
-    ax0.legend(handles=handles, loc="upper left")
 
     qk.ortho_callout(
         ax0,
@@ -206,6 +205,7 @@ def main() -> None:
     ax1.set_title(r"(b) Paired $95\%$ Bootstrap CIs")
     qk.style_axes(ax1, grid="")
     ax1.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
+    qk.place_top_legend(fig, handles=handles, ncol=3, y=1.01, fontsize=8.8)
 
     qk.ortho_callout(
         ax1,

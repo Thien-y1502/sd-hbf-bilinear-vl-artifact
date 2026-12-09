@@ -59,7 +59,7 @@ def main() -> None:
 
     fig, (ax0, ax1) = plt.subplots(
         1, 2,
-        figsize=(preset["width_2col"], 3.80),
+        figsize=(preset["width_2col"], 4.30),
         gridspec_kw={"width_ratios": [1.18, 1.0]},
         constrained_layout=True,
     )
@@ -102,7 +102,6 @@ def main() -> None:
     ax0.set_title("(a) Stage 1 SugarCrepe & Phase 2B Ranking")
     qk.style_axes(ax0, grid="")
     ax0.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax0.legend(loc="lower right")
 
     qk.ortho_callout(
         ax0,
@@ -132,7 +131,7 @@ def main() -> None:
     ax1.set_title(r"(b) Pre-Lock $\alpha$-Weighting Ablation")
     qk.style_axes(ax1, grid="")
     ax1.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax1.legend(loc="lower left")
+    qk.place_top_legend(fig, ncol=3, y=1.01, fontsize=8.6)
 
     qk.ortho_callout(
         ax1,

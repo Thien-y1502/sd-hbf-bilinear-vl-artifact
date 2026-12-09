@@ -31,7 +31,7 @@
   oarr/.style={->, line width=1.15pt, rounded corners=3pt},
   lblpill/.style={
     font=\rmfamily\fontsize{8.8}{10.2}\selectfont\bfseries,
-    fill=white, inner sep=2.5pt, rounded corners=1.5pt, align=center
+    inner sep=2.5pt, rounded corners=1.5pt, align=center
   },
   box/.style={
     draw=#1, fill=#1Bg, line width=1.05pt, rounded corners=3.5pt,
@@ -61,10 +61,9 @@
   Text proj.\ $\in \mathbb{R}^{192}$
 };
 
-\node[lblpill, text=oiPurple, draw=oiPurple!60, line width=0.6pt] (swaplbl)
-  at ($(vnode.south)!0.50!(tnode.north)$) {Exchange $\tau(\mathbf{v},\mathbf{t}) = (\mathbf{t},\mathbf{v})$};
-\draw[oarr, oiPurple, dashed, <->] (vnode.south) -- (swaplbl.north);
-\draw[oarr, oiPurple, dashed, <->] (swaplbl.south) -- (tnode.north);
+\draw[oarr, oiPurple, dashed, <->] (vnode.south) -- (tnode.north);
+\node[lblpill, text=oiPurple, anchor=west] (swaplbl)
+  at ($(vnode.south)!0.50!(tnode.north) + (3pt, 0)$) {Exchange\\$\tau(\mathbf{v},\mathbf{t}) = (\mathbf{t},\mathbf{v})$};
 
 % Column 2: Shared Hirota Operator
 \coordinate (Bbus1) at ($(vnode.east) + (0.62cm, 0)$);
@@ -186,7 +185,7 @@
 % PANEL (a): EXACT FLUSH WIDTH MATCHING PANEL (b) (vnode.west -> head.east)!
 % Zero overlap between cap0 and cap1 (explicit below=0.35cm spacing)!
 % =====================================================================
-\coordinate (AbottomY) at ($(PanelB.north) + (0, 1.45cm)$);
+\coordinate (AbottomY) at ($(PanelB.north) + (0, 2.15cm)$);
 
 % Place cap1 at bottom, cap0 cleanly ABOVE cap1 with generous 0.36cm gap!
 \node[box=oiOrange, text width=7.80cm, minimum height=1.22cm, anchor=south] (cap1)
@@ -250,8 +249,8 @@
 \coordinate (abMidY) at ($(PanelA.south)!0.50!(PanelB.north)$);
 \draw[oarr, oiBlue, line width=1.25pt]
   (enc.south) -- (enc.south |- abMidY) -| (c1h.north);
-\node[lblpill, text=oiBlue, draw=oiBlue!70, line width=0.65pt]
-  at ($(enc.south |- abMidY)!0.50!(c1h.north |- abMidY)$)
+\node[lblpill, text=oiBlue, anchor=south]
+  at ($(enc.south |- abMidY)!0.50!(c1h.north |- abMidY) + (0, 2.5pt)$)
   {Frozen features $(\mathbf{e}_v, \mathbf{e}_t) \in \mathbb{R}^{d_0} \times \mathbb{R}^{d_0}$};
 
 \end{tikzpicture}

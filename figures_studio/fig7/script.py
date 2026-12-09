@@ -76,7 +76,7 @@ def main() -> None:
 
     fig, (ax0, ax1) = plt.subplots(
         1, 2,
-        figsize=(preset["width_2col"], 4.00),
+        figsize=(preset["width_2col"], 4.50),
         gridspec_kw={"width_ratios": [1.05, 1.15]},
         constrained_layout=True,
     )
@@ -109,7 +109,6 @@ def main() -> None:
     ax0.set_title("(a) ARO Gains vs. Winoground Negative Transfer")
     qk.style_axes(ax0, grid="")
     ax0.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax0.legend(loc="lower left", ncol=1)
 
     qk.ortho_callout(
         ax0,
@@ -160,7 +159,7 @@ def main() -> None:
     ax1.set_title(r"(b) Proposition 3: Signed $h_-$ vs. $|h_-|$")
     qk.style_axes(ax1, grid="")
     ax1.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax1.legend(loc="lower right")
+    qk.place_top_legend(fig, ncol=3, y=1.01, fontsize=8.6)
 
     qk.export_figure(
         fig,

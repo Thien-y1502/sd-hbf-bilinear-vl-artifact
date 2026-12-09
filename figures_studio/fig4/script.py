@@ -91,7 +91,7 @@ def main() -> None:
 
     fig, (ax0, ax1) = plt.subplots(
         1, 2,
-        figsize=(preset["width_2col"], 3.90),
+        figsize=(preset["width_2col"], 4.45),
         gridspec_kw={"width_ratios": [1.30, 1.0]},
         constrained_layout=True,
     )
@@ -152,7 +152,6 @@ def main() -> None:
     ax0.set_title("(a) Coordinate Probes vs. Scalar Odd Norm")
     qk.style_axes(ax0, grid="")
     ax0.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax0.legend(loc="upper right", ncol=1)
 
     qk.ortho_callout(
         ax0,
@@ -186,7 +185,7 @@ def main() -> None:
     ax1.set_ylabel(r"$P(\|h_-^{\mathrm{conflict}}\|_2 > \|h_-^{\mathrm{aligned}}\|_2)$")
     ax1.set_title("(b) Image-Centered Paired Odd-Norm Fraction")
     qk.style_axes(ax1, grid="both")
-    ax1.legend(loc="lower left")
+    qk.place_top_legend(fig, ncol=4, y=1.01, fontsize=8.6)
 
     qk.ortho_callout(
         ax1,
