@@ -91,7 +91,7 @@ def main() -> None:
             rk_val = float(p2b_rows[m]["ranked_sugar_pair_acc"])
             ax0.scatter(
                 [rk_val], [i + 0.16], color=qk.OI["purple"], marker="s", s=36,
-                label="Phase 2B ranked" if m == "MUTAN" else None, zorder=3,
+                label="Ranking-aux. BCE" if m == "MUTAN" else None, zorder=3,
             )
             ax0.plot([bce_val, rk_val], [i - 0.14, i + 0.16], color=qk.OI["purple"], linestyle="--", linewidth=1.0, zorder=2)
 
@@ -101,7 +101,7 @@ def main() -> None:
     ax0.invert_yaxis()
     ax0.set_xlim(0.47, 0.85)
     ax0.set_xlabel(r"SugarCrepe Pairwise Accuracy ($7{,}511$ pairs)")
-    ax0.set_title("(a) Stage 1 SugarCrepe & Phase 2B Ranking")
+    ax0.set_title("(a) SugarCrepe Transfer & Ranking Control")
     qk.style_axes(ax0, grid="")
     ax0.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
     qk.place_panel_top_legend(ax0, ncol=3, fontsize=8.5, pad=6.0, columnspacing=0.55)
@@ -132,8 +132,8 @@ def main() -> None:
     ax1.invert_yaxis()
     ax1.set_xlim(0.766, 0.802)
     ax1.set_ylim(6.45, -1.02)
-    ax1.set_xlabel(r"Stage 1 Phase 1.5 AUROC ($\mathrm{mean} \pm 1\,\mathrm{SD}$)")
-    ax1.set_title(r"(b) Pre-Lock $\alpha$-Weighting Ablation")
+    ax1.set_xlabel(r"Development Split AUROC ($\mathrm{mean} \pm 1\,\mathrm{SD}$)")
+    ax1.set_title(r"(b) Development $\alpha$-Weighting Ablation")
     qk.style_axes(ax1, grid="")
     ax1.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
     qk.place_panel_top_legend(ax1, ncol=2, fontsize=8.5, pad=6.0, columnspacing=0.85)
@@ -142,7 +142,7 @@ def main() -> None:
         ax1,
         xy=(0.7938, -0.14),
         xytext=(0.7675, -0.45),
-        text=r"Frozen $\alpha = 0.25$" + "\n" + r"(Val $0.7938$)",
+        text=r"Selected $\alpha = 0.25$" + "\n" + r"(Val $0.7938$)",
         color=qk.OI["blue"],
         side="right",
         shrinkB=5.5,

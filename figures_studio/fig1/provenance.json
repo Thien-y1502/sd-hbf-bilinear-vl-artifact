@@ -1,22 +1,23 @@
 {
   "stem": "fig1",
-  "renderer": "LaTeX_TikZ_Standalone_Tectonic_0.17.0",
+  "preset": "ieee_journal",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T05:39:12.482106+00:00",
-  "dpi_png": 600,
-  "source_tex": "fig1.tikz.tex",
+  "generated_utc": "2026-12-13T14:23:13.901586+00:00",
+  "dpi_png": 300,
   "outputs": {
     "pdf": {
       "file": "fig1.pdf",
-      "sha256": "527b642f0e5fda987b7a75355ca3b8e0a0c7a01ec5abf1d856c265299490ec02"
-    },
-    "png": {
-      "file": "fig1.png",
-      "sha256": "827f160d2130bd3b3bc207771e94bfa0da801f8dcbd8967694f3875856e07718"
+      "sha256": "21ee707885c8a64b1b01b259a360e94b1f64e6f8c7a54cd59bcb0497174f56be"
     },
     "svg": {
       "file": "fig1.svg",
-      "sha256": "15b858adff0b602c49c97c2e8913ce19f9250c1a9dea08f6736598c977f71d84"
+      "sha256": "4d71d7366649ae0eab82816b89f7b0732744b909eef40e755887040b3bed4607"
+    },
+    "png": {
+      "file": "fig1.png",
+      "sha256": "cb3a89a4b4d0648426875c8fe11c0c116ccecba92a7a3ee26dd1e83b2050ab73"
     }
-  }
+  },
+  "source_csvs": [],
+  "notes": "Legible IEEE-width Graphic-Rich upgrade of 13_J19 fig1 (PrMed >= 8.4 pt)."
 }

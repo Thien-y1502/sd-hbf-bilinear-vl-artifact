@@ -2,26 +2,26 @@
   "stem": "fig5",
   "preset": "ieee_journal",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T05:39:39.155177+00:00",
+  "generated_utc": "2026-12-13T16:15:38.643941+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig5.pdf",
-      "sha256": "47e17569e0c8b50742ef9693c2a1263c5fca0f2f953733036cdab223b9250a4e"
+      "sha256": "a2c55fd17b0fd3c4e7ebe844a99933e637963074f321a8a48f26730997e99c55"
     },
     "svg": {
       "file": "fig5.svg",
-      "sha256": "8ad67895dc301197b356dc1cc422de3c1730302b5ba8f62b1ae2004a74ca3c33"
+      "sha256": "ab02e5722eef77344e799f8c37fceb3da678e03fc40b605c0f5970a0c0039aca"
     },
     "png": {
       "file": "fig5.png",
-      "sha256": "9cafa8e5830cdd733af02a8e3b2ccf9f1c3ff0b68677beaa631c626c55870d39"
+      "sha256": "d5243df4967a9ab80769a9b1c04e6534c682a8103311f33abf0af463ef7d12e6"
     }
   },
   "source_csvs": [
     {
       "path": "plot_data.csv",
-      "sha256": "b17dc16c850fa3ac7cd393f6396801d317b9f62d5c863e41792fe433339a9da8"
+      "sha256": "4308c7742ccc7c27eb16df4b1fb78429c7cfc98fc8812285ced2c6714553699d"
     },
     {
       "path": "stage3_summary.csv",

@@ -56,7 +56,7 @@
   Image proj.\ $\in \mathbb{R}^{192}$
 };
 
-\node[box=oiBlue, text width=2.85cm, minimum height=1.30cm, below=1.40cm of vnode] (tnode) {
+\node[box=oiBlue, text width=2.85cm, minimum height=1.30cm, below=1.80cm of vnode] (tnode) {
   \btitle{$\mathbf{t} = \mathcal{N}(P_t \mathbf{e}_t)$}\\[2.5pt]
   Text proj.\ $\in \mathbb{R}^{192}$
 };
@@ -164,17 +164,17 @@
 \path let \p1=(vnode.west), \p2=(head.east), \n1={\x2-\x1-13pt} in
   node[box=oiSlate, text width=\n1, minimum height=0.92cm, anchor=north west] (footer)
   at ($(br4.south -| vnode.west) + (0, -0.40cm)$) {
-  \btitle{Frozen Evaluation Boundary:}\; Projection and bilinear weights $(P_v, P_t, \mathcal{B}_{0.25}, \text{Head})$ are trained on group-disjoint splits,\\
-  selected on validation, and frozen prior to confirmation, odd-channel probes, and external zero-shot testing.
+  \btitle{Evaluation Protocol Boundary:}\; Projection and bilinear weights $(P_v, P_t, \mathcal{B}_{0.25}, \text{Head})$ are trained on group-disjoint splits,\\
+  selected on validation, and held fixed prior to confirmation, odd-channel probes, and external zero-shot testing.
 };
 
 % Column headers cleanly above Col 1, Col 2, Col 3
-\node[font=\rmfamily\fontsize{9.0}{10.5}\selectfont\bfseries, text=oiBlue,   above=0.14cm of vnode] (c1h) {Common Latent Space};
-\node[font=\rmfamily\fontsize{9.0}{10.5}\selectfont\bfseries, text=oiPurple, above=0.14cm of Bvt]   (c2h) {Shared Hirota Operator};
-\node[font=\rmfamily\fontsize{9.0}{10.5}\selectfont\bfseries, text=oiGreen,  above=0.14cm of hplus] (c3h) {$\mathbb{Z}_2$ Exchange Split};
+\node[font=\rmfamily\fontsize{9.0}{10.5}\selectfont\bfseries, text=oiBlue,   above=0.22cm of vnode] (c1h) {Common Latent Space};
+\node[font=\rmfamily\fontsize{9.0}{10.5}\selectfont\bfseries, text=oiPurple, above=0.22cm of Bvt]   (c2h) {Shared Hirota Operator};
+\node[font=\rmfamily\fontsize{9.0}{10.5}\selectfont\bfseries, text=oiGreen,  above=0.22cm of hplus] (c3h) {$\mathbb{Z}_2$ Exchange Split};
 
 % Panel (b) title placed clearly to the RIGHT of vnode entry (anchored above Bvt.west!) so left entry channel is 100% OPEN!
-\node[hdr, text=oiSlate, anchor=west] (Btitle) at ($(Bvt.west |- c1h.north) + (-0.20cm, 0.42cm)$)
+\node[hdr, text=oiSlate, anchor=west] (Btitle) at ($(Bvt.west |- c1h.north) + (-0.20cm, 0.64cm)$)
   {(b) Shared Hirota Bilinear Operator, $\mathbb{Z}_2$ Exchange Split \& Prediction Heads};
 
 \begin{scope}[on background layer]
@@ -188,13 +188,13 @@
 \coordinate (AbottomY) at ($(PanelB.north) + (0, 2.15cm)$);
 
 % Place cap1 at bottom, cap0 cleanly ABOVE cap1 with generous 0.36cm gap!
-\node[box=oiOrange, text width=6.45cm, minimum height=1.22cm, anchor=south] (cap1)
-  at ($(Bvt.east |- AbottomY) + (0.45cm, 0)$) {
+\node[box=oiOrange, text width=5.90cm, minimum height=1.22cm, anchor=south] (cap1)
+  at ($(Bvt.east |- AbottomY) + (0.65cm, 0)$) {
   \btitle{Minimal Contradiction $T_1$ ($y = 1$)}\\[2pt]
   ``A \textcolor{oiOrange}{\textbf{metal}} bench sits beside a green tree.''
 };
 
-\node[box=oiGreen, text width=6.45cm, minimum height=1.22cm, above=0.36cm of cap1] (cap0) {
+\node[box=oiGreen, text width=5.90cm, minimum height=1.22cm, above=0.36cm of cap1] (cap0) {
   \btitle{Aligned Caption $T_0$ ($y = 0$)}\\[2pt]
   ``A \textcolor{oiGreen}{\textbf{wooden}} bench sits beside a green tree.''
 };
@@ -202,7 +202,7 @@
 \coordinate (AmidY) at ($(cap0.north)!0.50!(cap1.south)$);
 
 % Left card flush with vnode.west!
-\path let \p1=(vnode.west), \p2=(cap0.west), \n1={\x2-\x1-1.40cm-13pt} in
+\path let \p1=(vnode.west), \p2=(cap0.west), \n1={\x2-\x1-0.95cm-13pt} in
   node[box=oiBlue, text width=\n1, minimum height=2.80cm, anchor=west] (imgbox)
   at (vnode.west |- AmidY) {
   \btitle{Visual Context $I$ (Fixed)}\\[5pt]
@@ -215,10 +215,10 @@
 };
 
 % Right card flush with head.east!
-\path let \p1=(cap0.east), \p2=(head.east), \n1={\x2-\x1-1.40cm-13pt} in
+\path let \p1=(cap0.east), \p2=(head.east), \n1={\x2-\x1-0.95cm-13pt} in
   node[box=oiSlate, text width=\n1, minimum height=2.80cm, anchor=east] (enc)
   at (head.east |- AmidY) {
-  \btitle{Frozen Modality Encoders}\\[5pt]
+  \btitle{Fixed-Weight Encoders}\\[5pt]
   $E_v(I) \to \mathbf{e}_v \in \mathbb{R}^{d_0}$ \textbar\ $E_t(T) \to \mathbf{e}_t \in \mathbb{R}^{d_0}$\\[4pt]
   Modality-specific \& \textbf{never} exchanged;\\
   all compared heads consume identical $(\mathbf{e}_v, \mathbf{e}_t)$
@@ -237,7 +237,7 @@
 \draw[oarr, oiSlate] (aBus2 |- enc.center) -- (enc.west);
 
 \node[hdr, text=oiSlate] (Atitle) at ($(imgbox.north west) + (0, 0.44cm)$)
-  {(a) Minimal Attribute-Swap Contradiction Pair \& Frozen Encoder Boundary};
+  {(a) Minimal Attribute-Swap Contradiction Pair \& Fixed-Encoder Boundary};
 \begin{scope}[on background layer]
   \node[panel=oiSlate, fit=(Atitle)(imgbox)(cap0)(cap1)(enc)] (PanelA) {};
 \end{scope}
@@ -251,7 +251,7 @@
   (enc.south) -- (enc.south |- abMidY) -| (c1h.north);
 \node[lblpill, text=oiBlue, anchor=south]
   at ($(enc.south |- abMidY)!0.50!(c1h.north |- abMidY) + (0, 2.5pt)$)
-  {Frozen features $(\mathbf{e}_v, \mathbf{e}_t) \in \mathbb{R}^{d_0} \times \mathbb{R}^{d_0}$};
+  {Fixed-encoder features $(\mathbf{e}_v, \mathbf{e}_t) \in \mathbb{R}^{d_0} \times \mathbb{R}^{d_0}$};
 
 \end{tikzpicture}
 \end{document}

@@ -157,14 +157,14 @@ def main() -> None:
     ax0.invert_yaxis()
     ax0.set_xlim(0.758, 0.848)
     ax0.set_xlabel(r"CLASH Confirmation AUROC ($\mathrm{mean} \pm 1\,\mathrm{SD}$)")
-    ax0.set_title("(a) Stage 2 & Stage 3 CLASH Confirmation")
+    ax0.set_title("(a) CLASH Confirmation Across Protocols")
     qk.style_axes(ax0, grid="")
     ax0.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
 
     handles = [
-        plt.Line2D([0], [0], marker="o", color=qk.OI["blue"], linestyle="", markersize=5.2, label="Stg. 2 ViT-B/32 (10s)"),
-        plt.Line2D([0], [0], marker="s", color=qk.OI["green"], linestyle="", markersize=5.0, label="Stg. 3 ViT-B/32 (5s)"),
-        plt.Line2D([0], [0], marker="D", color=qk.OI["orange"], linestyle="", markersize=4.8, label="Stg. 3 SigLIP-B/16 (5s)"),
+        plt.Line2D([0], [0], marker="o", color=qk.OI["blue"], linestyle="", markersize=5.2, label="Primary ViT-B/32 (10s)"),
+        plt.Line2D([0], [0], marker="s", color=qk.OI["green"], linestyle="", markersize=5.0, label="Transfer ViT-B/32 (5s)"),
+        plt.Line2D([0], [0], marker="D", color=qk.OI["orange"], linestyle="", markersize=4.8, label="Transfer SigLIP-B/16 (5s)"),
     ]
 
     qk.add_clean_lateral_callout(

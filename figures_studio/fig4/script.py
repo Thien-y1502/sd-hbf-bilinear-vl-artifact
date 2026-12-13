@@ -116,24 +116,24 @@ def main() -> None:
     ax0.errorbar(
         [x - 0.18 for x in s2_xs], s2_means, yerr=s2_stds,
         fmt="o", color=qk.OI["blue"], ecolor=qk.OI["blue"],
-        capsize=3.0, markersize=5.5, label="Stg. 2 ABS-E/O", zorder=3,
+        capsize=3.0, markersize=5.5, label="Conf. ABS-E/O", zorder=3,
     )
 
-    # Stage 1 |h_-| probe at x=2.0 + 0.25
+    # Dev |h_-| probe at x=2.0 + 0.25
     s1_p = float(s1["hminus_linear_probe_auc"])
     s1_lo = float(s1["probe_ci_low_95"])
     s1_hi = float(s1["probe_ci_high_95"])
     ax0.errorbar(
         [2.28], [s1_p], yerr=[[s1_p - s1_lo], [s1_hi - s1_p]],
         fmt="P", color=qk.OI["purple"], ecolor=qk.OI["purple"],
-        capsize=3.0, markersize=5.8, label=r"Stg. 1 $|h_-|$", zorder=3,
+        capsize=3.0, markersize=5.8, label=r"Dev. $|h_-|$", zorder=3,
     )
 
-    # Stage 3 SIGNED_EO probes across all 4 channels (x = 0, 1, 2, 3)
+    # Transfer SIGNED_EO probes across all 4 channels (x = 0, 1, 2, 3)
     s3_ch_x = [("hp", 0.0), ("hm_signed", 1.0), ("hm_abs", 2.0), ("hm_l2", 3.0)]
     for bb, lbl, col, mk, dx in [
-        ("vitb32", "Stg. 3 ViT-B/32", qk.OI["green"], "s", 0.0),
-        ("siglip_b16", "Stg. 3 SigLIP-B/16", qk.OI["orange"], "D", +0.16),
+        ("vitb32", "Transfer ViT-B/32", qk.OI["green"], "s", 0.0),
+        ("siglip_b16", "Transfer SigLIP-B/16", qk.OI["orange"], "D", +0.16),
     ]:
         xs, ys, es = [], [], []
         for ch, x0 in s3_ch_x:
@@ -146,7 +146,7 @@ def main() -> None:
 
     ax0.set_xticks([0.0, 1.0, 2.0, 3.0, 4.0])
     ax0.set_xticklabels([r"$h_+$" + "\nprobe", r"$h_-$" + "\nsigned", r"$|h_-|$" + "\nabs.", r"$\|h_-\|_2$" + "\nnorm", "Neg.\nctrl."])
-    ax0.set_xlim(-0.55, 4.45)
+    ax0.set_xlim(-0.65, 4.45)
     ax0.set_ylim(0.43, 0.88)
     ax0.set_ylabel("Linear Probe / Scalar-Norm AUROC")
     ax0.set_title("(a) Coordinate Probes vs. Scalar Odd Norm")
@@ -156,35 +156,35 @@ def main() -> None:
     qk.add_clean_lateral_callout(
         ax0,
         xy=(1.16, 0.8221),
-        xytext=(0.75, 0.655),
+        xytext=(0.86, 0.655),
         text=r"Sign retention:" + "\n" + r"$0.805$ / $0.822$",
         color=qk.OI["orange"],
         side="left",
         shrinkB=5.5,
-        fontsize=8.8,
+        fontsize=8.6,
         bold=True,
     )
-    qk.place_panel_top_legend(ax0, ncol=2, fontsize=8.5, pad=6.0, columnspacing=0.65)
+    qk.place_panel_top_legend(ax0, ncol=2, fontsize=8.4, pad=6.0, columnspacing=0.60)
 
     # Panel (b): Image-centered paired odd-norm positive fraction
     xs_b = np.arange(len(STAGE2_SEEDS))
     ys_b = [r["paired_pos_frac"] for r in STAGE2_SEEDS]
     ax1.axhline(0.50, color=qk.OI["grey"], linestyle="--", linewidth=1.1, label="0.50 parity")
-    ax1.axhline(float(np.mean(ys_b)), color=qk.OI["orange"], linestyle="-.", linewidth=1.3, label=f"Stg. 2 mean ({np.mean(ys_b):.4f})")
-    ax1.axhline(float(s1["paired_positive_fraction"]), color=qk.OI["blue"], linestyle=":", linewidth=1.3, label=f"Stg. 1 dev ({float(s1['paired_positive_fraction']):.4f})")
+    ax1.axhline(float(np.mean(ys_b)), color=qk.OI["orange"], linestyle="-.", linewidth=1.3, label=f"Conf. mean ({np.mean(ys_b):.4f})")
+    ax1.axhline(float(s1["paired_positive_fraction"]), color=qk.OI["blue"], linestyle=":", linewidth=1.3, label=f"Dev. ref. ({float(s1['paired_positive_fraction']):.4f})")
 
-    # Stage 3 ABS_EO scalar_hm_l2 pair_acc references
+    # Transfer ABS_EO scalar_hm_l2 pair_acc references
     s3_v_pa = p3[("vitb32", "ABS_EO", "CLASH_confirm", "scalar_hm_l2", "hm_l2")][2]
     s3_s_pa = p3[("siglip_b16", "ABS_EO", "CLASH_confirm", "scalar_hm_l2", "hm_l2")][2]
-    ax1.scatter([4.95], [s3_v_pa], color=qk.OI["green"], marker="s", s=38, zorder=4, label=f"Stg. 3 ViT ({s3_v_pa:.3f})")
-    ax1.scatter([5.30], [s3_s_pa], color=qk.OI["purple"], marker="D", s=38, zorder=4, label=f"Stg. 3 SigLIP ({s3_s_pa:.3f})")
+    ax1.scatter([4.95], [s3_v_pa], color=qk.OI["green"], marker="s", s=38, zorder=4, label=f"Transfer ViT ({s3_v_pa:.3f})")
+    ax1.scatter([5.30], [s3_s_pa], color=qk.OI["purple"], marker="D", s=38, zorder=4, label=f"Transfer SigLIP ({s3_s_pa:.3f})")
 
-    ax1.plot(xs_b, ys_b, color=qk.OI["orange"], marker="o", linewidth=1.65, markersize=5.5, label="Stg. 2 per-seed", zorder=3)
+    ax1.plot(xs_b, ys_b, color=qk.OI["orange"], marker="o", linewidth=1.65, markersize=5.5, label="Conf. per-seed", zorder=3)
     ax1.set_xticks(list(xs_b) + [5.12])
-    ax1.set_xticklabels([str(r["seed"]) for r in STAGE2_SEEDS] + ["Stg. 3"])
+    ax1.set_xticklabels([str(r["seed"]) for r in STAGE2_SEEDS] + ["Transfer"])
     ax1.set_xlim(-0.45, 5.75)
     ax1.set_ylim(0.458, 0.562)
-    ax1.set_xlabel("Prespecified Seed / Stage 3 Cohort")
+    ax1.set_xlabel("Prespecified Seed / Transfer Cohort")
     ax1.set_ylabel(r"$P(\|h_-^{\mathrm{conflict}}\|_2 > \|h_-^{\mathrm{aligned}}\|_2)$")
     ax1.set_title("(b) Image-Centered Paired Odd-Norm Fraction")
     qk.style_axes(ax1, grid="both")

@@ -23,22 +23,22 @@ RES_DIR = PAPER_DIR / "experiments" / "results"
 OVERLEAF_PDF = PAPER_DIR / "overleaf_package" / "fig5.pdf"
 
 SWEEP_ROWS = [
-    ("MUTAN (Stg. 2)", 296129, 0.811935),
-    ("MUTAN (Stg. 2)", 369857, 0.814401),
-    ("MUTAN (Stg. 2)", 443585, 0.816489),
-    ("MUTAN (Stg. 2)", 591041, 0.818001),
-    ("MFB (Stg. 2)", 295937, 0.808814),
-    ("MFB (Stg. 2)", 369665, 0.811592),
-    ("MFB (Stg. 2)", 443393, 0.813006),
-    ("MFB (Stg. 2)", 590849, 0.814281),
-    ("BLOCK (Stg. 2)", 305345, 0.808911),
-    ("BLOCK (Stg. 2)", 388289, 0.813184),
-    ("BLOCK (Stg. 2)", 471233, 0.811893),
-    ("BLOCK (Stg. 2)", 554177, 0.812659),
-    ("MCB (Stg. 2)", 295937, 0.806406),
-    ("MCB (Stg. 2)", 328705, 0.810006),
-    ("MCB (Stg. 2)", 394241, 0.811377),
-    ("MCB (Stg. 2)", 459777, 0.813086),
+    ("MUTAN (ViT-B/32)", 296129, 0.811935),
+    ("MUTAN (ViT-B/32)", 369857, 0.814401),
+    ("MUTAN (ViT-B/32)", 443585, 0.816489),
+    ("MUTAN (ViT-B/32)", 591041, 0.818001),
+    ("MFB (ViT-B/32)", 295937, 0.808814),
+    ("MFB (ViT-B/32)", 369665, 0.811592),
+    ("MFB (ViT-B/32)", 443393, 0.813006),
+    ("MFB (ViT-B/32)", 590849, 0.814281),
+    ("BLOCK (ViT-B/32)", 305345, 0.808911),
+    ("BLOCK (ViT-B/32)", 388289, 0.813184),
+    ("BLOCK (ViT-B/32)", 471233, 0.811893),
+    ("BLOCK (ViT-B/32)", 554177, 0.812659),
+    ("MCB (ViT-B/32)", 295937, 0.806406),
+    ("MCB (ViT-B/32)", 328705, 0.810006),
+    ("MCB (ViT-B/32)", 394241, 0.811377),
+    ("MCB (ViT-B/32)", 459777, 0.813086),
 ]
 
 
@@ -74,25 +74,25 @@ def main() -> None:
     fig.subplots_adjust(wspace=0.40, top=0.70, bottom=0.14, left=0.10, right=0.985)
 
     styles = {
-        "MUTAN (Stg. 2)": (qk.OI["blue"], "o", "-"),
-        "MFB (Stg. 2)": (qk.OI["green"], "s", "--"),
-        "BLOCK (Stg. 2)": (qk.OI["gold"], "^", "-."),
-        "MCB (Stg. 2)": (qk.OI["purple"], "D", ":"),
+        "MUTAN (ViT-B/32)": (qk.OI["blue"], "o", "-"),
+        "MFB (ViT-B/32)": (qk.OI["green"], "s", "--"),
+        "BLOCK (ViT-B/32)": (qk.OI["gold"], "^", "-."),
+        "MCB (ViT-B/32)": (qk.OI["purple"], "D", ":"),
     }
     for ser, (col, mk, ls) in styles.items():
         pts = [(p / 1e3, a) for s, p, a in SWEEP_ROWS if s == ser]
         ax0.plot([x for x, _ in pts], [y for _, y in pts], color=col, marker=mk, linestyle=ls, label=ser, zorder=3)
 
-    ax0.scatter([339.137], [0.810196], color=qk.OI["orange"], marker="*", s=130, zorder=5, label="Stg. 2 ABS-E/O (10s)")
+    ax0.scatter([339.137], [0.810196], color=qk.OI["orange"], marker="*", s=130, zorder=5, label="ABS-E/O (ViT-B/32, 10s)")
 
-    # Overlay Stage 3 SigLIP-B/16 MUTAN frontier + ABS-E/O (5s)
+    # Overlay SigLIP-B/16 MUTAN frontier + ABS-E/O (5s)
     sig_map = {r["model"]: (int(r["trainable_params"]) / 1e3, float(r["clash_confirm_auroc_mean"])) for r in s3_rows if r["backbone"] == "siglip_b16"}
     ax0.plot(
         [sig_map["MUTAN_r1"][0], sig_map["MUTAN_r5"][0]],
         [sig_map["MUTAN_r1"][1], sig_map["MUTAN_r5"][1]],
-        color=qk.OI["black"], marker="P", linestyle="-", linewidth=1.6, label="Stg. 3 SigLIP MUTAN", zorder=4,
+        color=qk.OI["black"], marker="P", linestyle="-", linewidth=1.6, label="MUTAN (SigLIP-B/16)", zorder=4,
     )
-    ax0.scatter([sig_map["ABS_EO"][0]], [sig_map["ABS_EO"][1]], color=qk.OI["orange"], marker="X", s=80, zorder=5, label="Stg. 3 SigLIP ABS-E/O")
+    ax0.scatter([sig_map["ABS_EO"][0]], [sig_map["ABS_EO"][1]], color=qk.OI["orange"], marker="X", s=80, zorder=5, label="ABS-E/O (SigLIP-B/16)")
 
     ax0.set_xlim(270, 725)
     ax0.set_ylim(0.804, 0.844)
