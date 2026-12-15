@@ -1,0 +1,91 @@
+{
+  "paper": "05_Bilinear_Application_Sub_ver",
+  "cpu_sklearn_z2_verification": {
+    "vitb32": {
+      "n_quads": 400,
+      "cosine_zs_verified": {
+        "pair_acc": 0.62375,
+        "text_acc": 0.35,
+        "image_acc": 0.11,
+        "group_acc": 0.075
+      },
+      "z2_parity_max_err": {
+        "even_invariance": 0.0,
+        "odd_antisymmetry": 0.0,
+        "abs_eo_invariance": 0.0,
+        "orthogonal_recon": 1.3877787807814457e-17
+      },
+      "even_energy_fraction": 0.5504,
+      "swap_discrimination_auroc_logreg": {
+        "RAW_BIDIR": 1.0,
+        "SIGNED_EO": 1.0,
+        "ODD_SIGNED_ONLY": 1.0,
+        "ABS_EO": 0.5,
+        "PLUS_ONLY": 0.5
+      },
+      "swap_discrimination_auroc_mlp": {
+        "RAW_BIDIR": 1.0,
+        "SIGNED_EO": 1.0,
+        "ODD_SIGNED_ONLY": 1.0,
+        "ABS_EO": 0.5,
+        "PLUS_ONLY": 0.5
+      },
+      "winoground_group5fold_logreg_auroc": {
+        "ABS_EO": 0.5077,
+        "SIGNED_EO": 0.5049,
+        "PLUS_ONLY": 0.5049,
+        "ODD_ONLY": 0.5032,
+        "RAW_BIDIR": 0.5027
+      }
+    },
+    "siglip_b16": {
+      "n_quads": 400,
+      "cosine_zs_verified": {
+        "pair_acc": 0.6175,
+        "text_acc": 0.33,
+        "image_acc": 0.1275,
+        "group_acc": 0.1025
+      },
+      "z2_parity_max_err": {
+        "even_invariance": 0.0,
+        "odd_antisymmetry": 0.0,
+        "abs_eo_invariance": 0.0,
+        "orthogonal_recon": 6.938893903907228e-18
+      },
+      "even_energy_fraction": 0.511,
+      "swap_discrimination_auroc_logreg": {
+        "RAW_BIDIR": 1.0,
+        "SIGNED_EO": 1.0,
+        "ODD_SIGNED_ONLY": 1.0,
+        "ABS_EO": 0.5,
+        "PLUS_ONLY": 0.5
+      },
+      "swap_discrimination_auroc_mlp": {
+        "RAW_BIDIR": 1.0,
+        "SIGNED_EO": 1.0,
+        "ODD_SIGNED_ONLY": 1.0,
+        "ABS_EO": 0.5,
+        "PLUS_ONLY": 0.5
+      },
+      "winoground_group5fold_logreg_auroc": {
+        "ABS_EO": 0.5051,
+        "SIGNED_EO": 0.4978,
+        "PLUS_ONLY": 0.5011,
+        "ODD_ONLY": 0.5053,
+        "RAW_BIDIR": 0.4969
+      }
+    }
+  },
+  "archived_benchmarks_verified": {
+    "stage3_summary_rows": 24,
+    "siglip_abs_eo_clash_auroc": 0.8348,
+    "vitb32_abs_eo_clash_auroc": 0.8192,
+    "sugarcrepe_models_verified": 7,
+    "clash_5seed_models_verified": 5
+  },
+  "outputs": [
+    "outputs_cpu\\sdhbf_bilinear_sklearn_repro.png",
+    "outputs_cpu\\sdhbf_bilinear_sklearn_repro.pdf"
+  ],
+  "runtime_seconds": 3.081
+}

@@ -1,0 +1,661 @@
+\PassOptionsToPackage{hypertexnames=false}{hyperref}
+\documentclass[journal]{IEEEtai}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array,tabularx,multirow}
+\usepackage{placeins}
+\usepackage{cite,url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newcommand{\B}{B_{\alpha}}
+\newcommand{\hp}{h_{+}}
+\newcommand{\hm}{h_{-}}
+\newcommand{\psiop}{\psi}
+
+\begin{document}
+
+\title{Exchange Structure in Bilinear Vision--Language Fusion: Information Preservation, Invariantization, and Contradiction Evidence}
+
+\author{Nguyen Minh Tuan and Bui Phi Hung\thanks{Nguyen Minh Tuan and Bui Phi Hung are with the Quantum Intelligence Algorithms Laboratory, Department of Information Security, Faculty of Information Technology, Posts and Telecommunications Institute of Technology, Ho Chi Minh City 70000, Viet Nam (e-mail: minhtuan@ptit.edu.vn; n23dcat028@student.ptithcm.edu.vn).}}
+
+\markboth{IEEE Transactions on Artificial Intelligence, Vol. 00, No. 0, Month 2026}
+{Tuan and Hung}
+
+\maketitle
+
+\begin{abstract}
+Vision--language contradiction detection requires cross-modal fusion operators that preserve discriminative evidence when image and caption features disagree. Evaluating one shared bilinear layer in both projected modality orders raises three structural questions. Specifically, how much information does exchange decomposition keep, what orientation structure does invariantization remove, and does exchange invariance improve discrimination, compositional transfer, or efficiency? A Hirota-inspired bilinear operator is analyzed under the two-element exchange group. Even and odd coordinates form an exact invertible linear reparameterization of the two ordered evaluations and map directly to symmetric and skew-symmetric effective bilinear matrices. Coordinatewise absolute-value invariantization collapses $2^{k-1}$ distinct exchange orbits into one point when $k\ge 2$ odd coordinates are nonzero. By contrast, deterministic orbit averaging achieves exact prediction-level invariance without coordinatewise sign deletion. Empirical evaluation spans three non-overlapping protocols: a development and SugarCrepe transfer protocol, a ten-seed image-identity-disjoint CLASH confirmation protocol on OpenCLIP ViT-B/32, and a five-seed cross-backbone transfer protocol. The transfer protocol covers ViT-B/32 and ViT-B-16-SigLIP across CLASH, ARO Visual Genome Relation ($23{,}937$ pairs), ARO Visual Genome Attribution ($28{,}748$ pairs), and Winoground ($400$ quads). Under primary CLASH confirmation, absolute invariantization attains $0.8102\pm 0.0020$ AUROC, matching raw bidirectional fusion ($0.8119\pm 0.0026$) and orbit averaging ($0.8110\pm 0.0013$) while trailing MUTAN rank~5 ($0.8179\pm 0.0016$). Cross-backbone transfer reproduces this ranking on both encoders and shows MUTAN rank~1 dominating the parameter--AUROC frontier. Learned bilinear heads gain over cosine on ARO yet suffer negative transfer on Winoground Group Score ($0.0350$--$0.0415$ versus $0.0750$--$0.1025$). Direct ablations confirm quotient sign loss: retaining odd signs lifts single-branch AUROC from $0.7934$ to $0.8158$ (ViT-B/32) and $0.8172$ to $0.8311$ (SigLIP). Odd-channel linear probes likewise jump from $0.6238$--$0.6439$ to $0.8045$--$0.8221$.
+\end{abstract}
+
+\begin{IEEEImpStatement}
+This study advances representation-level understanding of bilinear vision--language fusion for multimodal contradiction and compositional discrepancy detection by characterizing how exchange symmetry governs information preservation, quotient sign loss, and empirical generalization. Analytical results and controlled multi-backbone experiments separate mathematical symmetry from predictive utility, proving that coordinatewise absolute invariantization collapses $2^{k-1}$ distinct exchange orbits whereas keeping signed odd coordinates preserves substantial contradiction evidence ($+0.18$ AUROC in linear probes and $+0.014$ to $+0.022$ in single-branch heads). Simultaneously, cross-backbone comparisons against factorized baselines and external benchmarks (SugarCrepe, ARO, and Winoground) establish transparent Pareto and negative-transfer boundaries that guide practitioners when choosing between equivariant, orbit-averaged, and factorized multimodal fusion heads.
+\end{IEEEImpStatement}
+
+\begin{IEEEkeywords}
+vision--language fusion, multimodal contradiction detection, bilinear pooling, exchange invariance, symmetry, antisymmetry, Hirota bilinear neural network, representation diagnostics.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+Aligned image--text pairs are routinely treated as mutually supportive observations in multimodal retrieval and pretraining, yet operational deployments also encounter captions that contradict visual evidence through subtle object, attribute, or relational edits. The CLASH benchmark formalizes this problem by pairing MS COCO images with minimally edited captions carrying controlled object- or attribute-level contradictions~\cite{popordanoska2026clash,lin2014coco}. When multimodal systems compress images and text into compact vectors before fusion, global similarity objectives frequently exhibit compositional blind spots and semantic alignment gaps~\cite{zhang2024vlmsurvey,li2026compovis,thrush2022winoground,yuksekgonul2023aro,hsieh2023sugarcrepe}. This study focuses strictly on the representation level after modality encoding. Fixed-weight image and text embeddings from distinct vision--language backbones are projected into a common space and fused by one shared ordered bilinear operator. Within that setting, the study asks how much information exchange-even and exchange-odd coordinates keep, what orientation structure invariantization removes, and whether exact exchange symmetry improves contradiction accuracy, external order/relation transfer, or head efficiency.
+
+Bilinear interaction layers offer a transparent testbed for this question because second-order feature products are exposed algebraically. Bilinear convolutional networks introduced outer-product feature interactions for fine-grained recognition~\cite{lin2015bilinear}. That idea motivated compact and factorized multimodal variants: multimodal compact bilinear pooling (MCB)~\cite{fukui2016mcb}, multimodal factorized bilinear pooling (MFB)~\cite{yu2017mfb}, multimodal Tucker fusion (MUTAN)~\cite{benyounes2017mutan}, and block-superdiagonal fusion (BLOCK)~\cite{benyounes2019block}. Separately, symmetry and antisymmetry have been analyzed in kernel-based pairwise learning~\cite{gnecco2018symmetry}, pairwise neural classifiers~\cite{atarashi2017pairwise}, and antisymmetric neural layers~\cite{abrahamsen2023antisym}. Related multimodal designs include permutation-invariant contrastive fusion~\cite{mai2023global} and conflict-aware signed cross-attention~\cite{lian2026scad}. Algebraic symmetric and antisymmetric decomposition is classical mathematics. Still, the information--invariance trade-offs and cross-backbone limits of applying exchange decomposition and invariantization to a shared multimodal bilinear layer under contradiction and compositional shifts remain unclear.
+
+The shared interaction evaluated in this work adapts the Hirota-inspired bilinear neural layer, combining a direct Hadamard branch with a weighted low-rank bilinear refinement~\cite{tuan2026hirota}. Modality-specific linear projections and normalization map fixed visual and textual embeddings into a common latent space of dimension $d$. One shared operator is then evaluated in both argument orders, $(v,t)$ and $(t,v)$. Half-sum and half-difference projections yield exchange-even ($h_+$) and exchange-odd ($h_-$) coordinates matching the symmetric and skew-symmetric parts of each output coordinate's effective bilinear matrix. Because the linear change of basis is invertible, signed even--odd coordinates preserve all information in the ordered pair. Imposing representation-level invariance through coordinatewise magnitude $|h_-|$ removes extra sign patterns beyond the global $\mathbb{Z}_2$ exchange orbit. By contrast, deterministic orbit averaging over $\{+h_-, -h_-\}$ enforces exact prediction-level invariance without deleting coordinatewise sign patterns.
+
+To prevent split leakage and selective reporting, the empirical study separates three distinct evaluation protocols. The development protocol covers preliminary ablations ($\alpha$-weighting and ranking supervision), a five-seed baseline comparison, and head-only parameter/FLOP/latency profiling. That protocol also includes zero-shot external transfer on SugarCrepe alongside a ranking-alignment control. The primary confirmation protocol constructs a ten-seed, image-identity-disjoint CLASH benchmark on OpenCLIP ViT-B/32, where COCO image identity serves as both the split boundary and the hierarchical paired-bootstrap cluster unit. Confirmation compares shared-operator controls (RAW-BIDIR, SIGNED-E/O, ABS-E/O, ORBIT-AVG, PLUS-ONLY, ODD-ONLY) against capacity-swept MCB, MFB, MUTAN, and BLOCK baselines. The cross-backbone transfer protocol extends this COCO-ID-disjoint partition across two fixed-weight backbones: OpenCLIP ViT-B/32 and ViT-B-16-SigLIP~\cite{radford2021clip,zhai2023siglip}. Zero-shot transfer is tested on ARO Visual Genome Relation ($23{,}937$ pairs), ARO Visual Genome Attribution ($28{,}748$ pairs)~\cite{yuksekgonul2023aro}, and Winoground ($400$ quads)~\cite{thrush2022winoground}. The transfer protocol also adds a direct signed-odd ablation (ODD-SIGNED-ONLY) and cross-benchmark channel probes comparing signed $h_-$ against absolute $|h_-|$ and scalar norm $\|h_-\|_2$.
+
+Taken together, the empirical evidence rules out an accuracy advantage for coordinatewise invariantization while isolating consistent structural effects across encoders. Under primary CLASH confirmation, ABS-E/O reaches $0.8102\pm 0.0020$ AUROC, matching RAW-BIDIR ($0.8119\pm 0.0026$) and ORBIT-AVG ($0.8110\pm 0.0013$) while staying below MUTAN-r5 ($0.8179\pm 0.0016$). Cross-backbone transfer reproduces this hierarchy on both ViT-B/32 ($0.8192$ ABS-E/O versus $0.8242$ MUTAN-r5) and SigLIP ($0.8348$ ABS-E/O versus $0.8400$ MUTAN-r5). MUTAN-r1 also dominates ABS-E/O on the parameter--AUROC frontier on both backbones and runs faster in CUDA batch-256 head profiling. On external order and relation benchmarks, learned bilinear heads outperform zero-shot cosine on ARO, reaching $0.6199$ versus $0.5559$ on SigLIP VG-Attribution and $0.5286$ versus $0.5011$ on ViT-B/32 VG-Relation. On Winoground Group Score, however, learned heads suffer clear negative transfer ($0.0350$--$0.0415$ versus $0.0750$ on ViT-B/32 and $0.1025$ on SigLIP). Direct single-branch ablations isolate the mechanism of quotient sign loss: ODD-SIGNED-ONLY beats ODD-ONLY ($|h_-|$) by $+0.0224$ AUROC on ViT-B/32 ($0.8158$ versus $0.7934$) and $+0.0139$ on SigLIP ($0.8311$ versus $0.8172$). Linear probes on fixed signed odd coordinates reach $0.8045$ and $0.8221$ AUROC versus $0.6238$ and $0.6439$ on $|h_-|$, while scalar odd norm $\|h_-\|_2$ stays near chance.
+
+Three main contributions structure the remainder of this study. First, Section~\ref{sec:theory} derives an algebraic characterization of a shared Hirota-inspired bilinear operator under the $\mathbb{Z}_2$ projected-modality exchange group (Propositions~\ref{prop:invertible}--\ref{prop:orbit}). Those results prove invertibility before invariantization, linear-head exclusion of signed odd coordinates, $2^k$-pattern quotient collapse under coordinatewise $|h_-|$, and exact prediction invariance via orbit averaging. Second, a three-protocol, non-pooled evaluation reports ten-seed COCO-ID-disjoint CLASH confirmation (Table~\ref{tab:main} and Figure~\ref{fig:mainforest}), parameter--AUROC sweeps, and RTX A2000 CUDA latency profiles (Table~\ref{tab:efficiency} and Figure~\ref{fig:resource}). The empirical study also covers development-protocol SugarCrepe and $\alpha$-ablation runs (Table~\ref{tab:sugar} and Figure~\ref{fig:sugar}) plus five-seed ViT-B/32 and SigLIP transfer on ARO VG-Relation, ARO VG-Attribution, and Winoground (Tables~\ref{tab:transfer_clash} and~\ref{tab:transfer_ext}, Figure~\ref{fig:transfer}). Third, Figures~\ref{fig:mechanism} and~\ref{fig:transfer}(b) alongside Table~\ref{tab:transfer_probes} validate quotient sign loss and channel diagnostics. Retaining odd coordinate signs keeps high probe capacity ($0.8045$--$0.8221$ AUROC), whereas absolute collapse merges $2^{k-1}$ exchange orbits. Scalar odd norm also fails as a monotonic conflict score, bounded by the explicit limits in Section~\ref{sec:discussion} and Table~\ref{tab:boundaries}.
+
+\section{Related Work and Positioning}\label{sec:related}
+
+\subsection{Bilinear and Tensor Multimodal Fusion}\label{sec:related_bilinear}
+Multiplicative interaction layers expose pairwise cross-modal products directly rather than relying solely on additive concatenation. Following outer-product bilinear convolutional models~\cite{lin2015bilinear}, low-rank bilinear pooling with Hadamard factorizations reduced quadratic parameter scaling~\cite{kong2017lowrank}. Subsequent multimodal models structured tensor interactions via count-sketch projections in MCB~\cite{fukui2016mcb}, factorized pooling in MFB~\cite{yu2017mfb}, Tucker core constraints in MUTAN~\cite{benyounes2017mutan}, and block-superdiagonal decompositions in BLOCK~\cite{benyounes2019block}. Explicit outer-product tensor networks~\cite{zadeh2017tfn} and modality-specific low-rank tensor factors~\cite{liu2018lmf} explored related factorizations. Recent multimedia retrieval studies also apply bilinear layers under drift and hashing constraints~\cite{zhao2025rhbd}. Hirota-inspired bilinear neural layers, combining a direct Hadamard branch with a weighted low-rank refinement, have been deployed in wireless signal classification~\cite{tuan2026hirota} and sentiment prediction~\cite{tuan2026sentiment}. The present study does not propose a new high-capacity tensor architecture. Instead, one shared Hirota-inspired operator serves as a controlled algebraic testbed to isolate how ordered evaluations and exchange projections govern information retention.
+
+\subsection{Vision--Language Compositionality, Alignment, and Contradiction}\label{sec:related_vl}
+Compositional evaluation benchmarks have exposed persistent shortcomings in global contrastive embeddings. Winoground demonstrated near-chance visio-linguistic compositional reasoning~\cite{thrush2022winoground,diwan2022winoground}, and ARO revealed bag-of-words behavior under attribute and word-order swaps~\cite{yuksekgonul2023aro}. CREPE scaled systematic compositional probes~\cite{ma2023crepe}, while SugarCrepe eliminated text-only biases through fluency-filtered hard negatives~\cite{hsieh2023sugarcrepe}, motivating iterated compositional training~\cite{zheng2024iterated}. Dual-encoder pretraining objectives have also evolved beyond softmax InfoNCE to pairwise sigmoid losses in SigLIP~\cite{zhai2023siglip}. Complementary media-forensic benchmarks examine out-of-context image--caption pairs in NewsCLIPpings~\cite{luo2021newsclippings}, multimodal manipulation grounding in DGM4~\cite{shao2023dgm4}, dual-space alignment for toxic memes~\cite{lei2026alfus}, and minimal semantic contradictions in CLASH~\cite{popordanoska2026clash}.
+
+Recent multimedia and circuits-and-systems studies advance cross-modal alignment via bidirectional consistency losses~\cite{li2024bidirectional}, concept-decomposition vectors for VLM interpretation~\cite{fang2025decomposition}, lightweight memory-enhanced matching~\cite{li2024fast}, and multi-layer probabilistic association reasoning~\cite{li2024probabilistic}. Other retrieval advances include Matryoshka metric transfer~\cite{wang2025matryoshka}, selective hard negative mining~\cite{li2025selhn}, parameter-efficient cross-modal adapters~\cite{li2026mica}, and visual analysis of CLIP semantic gaps~\cite{li2026compovis}. Parallel efforts study structure-aware distribution alignment~\cite{peng2026sda}, visual-augmented generative alignment~\cite{wang2026vaga}, dual-stream relation networks~\cite{wu2025dualstream}, commonsense consistency~\cite{li2024commonsense}, multimodal out-of-distribution intent detection~\cite{zhang2025ood}, and uncertainty-aware prompting~\cite{wang2025cup}. Related structural modeling work spans deep learning language modeling, heterogeneous caching, support-adaptive communication, and rigid-prior failure boundaries~\cite{tuan2023mt,tuan2024sentiment,slotguard26,fedpuc26,waveprior26}. Unlike retrieval architectures that optimize full-backbone encoders or cross-attention stacks, the current analysis isolates the fusion head over fixed-weight CLIP and SigLIP embeddings. That control directly tests whether internal modality-order symmetry helps detect cross-modal contradictions and compositional swaps.
+
+\subsection{Symmetry, Antisymmetry, and Positioning Boundary}\label{sec:related_sym}
+Symmetric and antisymmetric decompositions are well established in pairwise kernel theory~\cite{gnecco2018symmetry}, symmetric pairwise neural classifiers~\cite{atarashi2017pairwise}, neural antisymmetrization~\cite{abrahamsen2023antisym}, and permutation-invariant multimodal contrastive fusion~\cite{mai2023global}. Most recently, signed cross-attention separated even magnitude and odd polarity over attention logits for privacy-sensitive multimodal conflict detection~\cite{lian2026scad}. As summarized in Table~\ref{tab:closest}, the closest prior works enforce order invariance on general pairwise tasks without analyzing coordinatewise quotient loss, or act on attention logits rather than the ordered arguments of a shared bilinear form.
+
+\begin{table*}[ht!]
+\caption{Closest-Work Positioning by Technical Object, Symmetry Mechanism, and Evaluation Scope (No Unevaluated Advantage Implied)}
+\label{tab:closest}
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{@{}P{0.15\textwidth}P{0.18\textwidth}P{0.20\textwidth}P{0.19\textwidth}Y@{}}
+\toprule
+Work & Primary Technical Object & Symmetry or Order Action & Empirical Scope & Distinction in Present Study \\
+\midrule
+Gnecco~\cite{gnecco2018symmetry} & Kernel pairwise solutions & Symmetric and antisymmetric decomposition & Theoretical pairwise kernel analysis & Classical symmetry foundation; no bilinear vision--language invariantization or contradiction probes \\
+Atarashi et al.~\cite{atarashi2017pairwise} & Pairwise neural classifier & Exact symmetry enforcement for pairwise inputs & Symmetric pairwise classification & Enforces symmetry directly; does not separate even--odd coordinate loss in multimodal bilinear pooling \\
+Mai et al.~\cite{mai2023global} & Multimodal contrastive fusion & Permutation invariance via modality-order permutation & Multimodal sentiment and humor & Order-invariant contrastive framework; lacks shared bilinear effective-matrix even--odd quotient analysis \\
+Lian et al.~\cite{lian2026scad} & Signed cross-attention & Even magnitude and odd polarity under attention-logit sign & Privacy-sensitive conflict detection & Closest conflict-oriented even--odd split; sign action operates on attention logits rather than $(v,t)\leftrightarrow(t,v)$ \\
+Tuan et al.~\cite{tuan2026hirota} & Hirota bilinear neural layer & Direct Hadamard plus low-rank bilinear map & Wireless signal classification & Supplies shared bilinear parameterization; exchange decomposition and invariantization are not studied \\
+Present study & Shared ordered bilinear interaction & $\mathbb{Z}_2$ projected exchange $(v,t)\leftrightarrow(t,v)$; absolute vs. orbit invariants & CLASH (ViT-B/32, SigLIP), SugarCrepe, ARO, Winoground & Establishes $2^k$ quotient collapse, validates signed vs. absolute odd probes, and reports Pareto and negative-transfer bounds \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Three positioning boundaries follow directly from Table~\ref{tab:closest}. First, symmetric and skew-symmetric matrix projections predate multimodal deep learning, so algebraic decomposition alone is not a new method. Instead, value arises from tracing how that decomposition behaves inside a concrete shared bilinear fusion head. Second, the Hirota-inspired layer supplies a low-rank parameterization whose effective matrices permit exact symmetric/skew inspection, while Propositions~\ref{prop:invertible}--\ref{prop:orbit} hold for any shared bilinear map over $\mathbb{R}^d$. Third, strong external bilinear baselines (MUTAN, BLOCK, MFB, MCB) and same-operator controls (RAW-BIDIR, SIGNED-E/O, ORBIT-AVG, PLUS-ONLY, ODD-SIGNED-ONLY, ODD-ONLY) are both required to separate structural effects from raw parameter capacity.
+
+\section{Problem Formulation and Information Boundary}\label{sec:problem}
+
+\subsection{Task, Access Model, and Research Questions}\label{sec:task}
+An input record consists of an image $I$, a caption $T$, and a binary contradiction target $y\in\{0,1\}$, where $y=0$ denotes an aligned image--caption pair and $y=1$ denotes a CLASH contradiction. Fixed-weight encoders produce static embeddings $e_v = E_v(I)\in\mathbb{R}^{d_0}$ and $e_t = E_t(T)\in\mathbb{R}^{d_0}$, with $d_0=512$ for OpenCLIP ViT-B/32~\cite{radford2021clip} and $d_0=768$ for OpenCLIP ViT-B-16-SigLIP~\cite{zhai2023siglip}. Modality-specific linear projections $P_v, P_t \in \mathbb{R}^{d_0 \times d}$ followed by layer normalization and $\ell_2$ normalization $\mathcal{N}(\cdot)$ map both modalities into a common space of dimension $d=192$:
+\begin{equation}\label{eq:projection}
+v = \mathcal{N}(P_v e_v), \qquad t = \mathcal{N}(P_t e_t).
+\end{equation}
+Importantly, raw encoders $E_v$ and $E_t$ remain strictly modality-specific and are never swapped across raw inputs; the exchange action acts exclusively on the projected common-space pair $(v,t)$ produced by Equation~\eqref{eq:projection}.
+
+Every trainable contradiction head outputs a scalar probability $p_\theta(y=1\mid v,t)$ trained under binary cross-entropy:
+\begin{equation}\label{eq:bce}
+\mathcal{L}_{\mathrm{BCE}} = -\frac{1}{N}\sum_{i=1}^{N}\Bigl[y_i\log p_i + (1-y_i)\log(1-p_i)\Bigr].
+\end{equation}
+Because Equation~\eqref{eq:bce} is held fixed across all primary models, observed differences reflect interaction structure and inductive bias rather than mismatched losses. A separate pairwise ranking auxiliary term is evaluated solely as a negative control in the development ranking-alignment experiment. Primary confirmation performance is measured by area under the receiver operating characteristic curve (AUROC), complemented by area under the precision--recall curve (AUPRC) and $F_1$. The independent statistical unit for splitting and within-seed bootstrap resampling is the COCO image identity rather than an expanded binary caption row.
+
+Four research questions organize the investigation. First, RQ1 (discrimination and invariance) tests whether exchange decomposition or invariantization improves CLASH contradiction AUROC over raw bidirectional interaction and established bilinear baselines across distinct vision--language backbones. Second, RQ2 (channel mechanism and sign retention) checks which coordinates ($h_+$, signed $h_-$, or collapsed $|h_-|$) carry contradiction and compositional evidence. This question also tests whether scalar odd norm $\|h_-\|_2$ behaves as a monotonic contradiction-strength indicator. Third, RQ3 (resource trade-off) measures how shared-operator parameter, FLOP, and CUDA batch-256 latency costs trade off against confirmation AUROC across family capacity sweeps and embedding dimensions. Fourth, RQ4 (external transfer boundary) evaluates how contradiction-trained bilinear heads transfer zero-shot to SugarCrepe, ARO Visual Genome Relation and Attribution, and Winoground relative to zero-shot cosine similarity. The fourth question also checks whether pairwise ranking alignment closes external transfer gaps.
+
+\subsection{Exchange Levels and Symbol-to-System Mapping}\label{sec:exchange_levels}
+Let $\tau(v,t)=(t,v)$ denote the two-element exchange action in $\mathbb{R}^d\times\mathbb{R}^d$. An ordered representation $x(v,t)$ is exchange-equivariant when a fixed linear involution $S$ ($S^2=I$) satisfies
+\begin{equation}\label{eq:equivariance}
+x(\tau(v,t)) = S\,x(v,t),
+\end{equation}
+preserving all ordered information through a known block permutation. By contrast, a representation $z$ is exchange-invariant when
+\begin{equation}\label{eq:reprinv}
+z(\tau(v,t)) = z(v,t),
+\end{equation}
+whereas a classifier $f$ achieves prediction-level exchange invariance when
+\begin{equation}\label{eq:predinv}
+f(\tau(v,t)) = f(v,t).
+\end{equation}
+Distinguishing Equations~\eqref{eq:equivariance}--\eqref{eq:predinv} is essential: Equation~\eqref{eq:reprinv} deletes orientation distinctions prior to classification, whereas Equation~\eqref{eq:predinv} permits a nonlinear head to retain full signed coordinates internally and symmetrize only the final probability. The symbol-to-system mapping in Table~\ref{tab:notation} links every mathematical variable to the corresponding exchange property and empirical role.
+
+\begin{table*}[ht!]
+\caption{Symbol-to-System Mapping: Mathematical Domain, Exchange Behavior, and Empirical Role}
+\label{tab:notation}
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{@{}P{0.13\textwidth}P{0.23\textwidth}P{0.21\textwidth}Y@{}}
+\toprule
+Quantity & Mathematical Definition & Exchange Behavior ($\tau$) & Role and Observation Boundary \\
+\midrule
+$e_v, e_t$ & Fixed ViT-B/32 ($\mathbb{R}^{512}$) or SigLIP ($\mathbb{R}^{768}$) outputs & Not exchanged & Fixed-weight visual/textual encoder inputs shared across all heads \\
+$v, t$ & Projected unit vectors via Equation~\eqref{eq:projection} ($\mathbb{R}^{192}$) & Arguments of $\tau(v,t)=(t,v)$ & Common latent inputs to shared operator; $P_v, P_t$ trained on train split \\
+$B_{vt}, B_{tv}$ & $\B(v,t)$ and $\B(t,v)$ via Equations~\eqref{eq:hbranch}, \eqref{eq:bbranch}, and~\eqref{eq:balpha} & Permuted: $(B_{vt},B_{tv})\mapsto(B_{tv},B_{vt})$ & Ordered outputs of shared Hirota layer ($\alpha=0.25$ fixed pre-confirmation) \\
+$h_+, h_-$ & $(B_{vt}+B_{tv})/2$ and $(B_{vt}-B_{tv})/2$ ($\mathbb{R}^{192}$) & $h_+$ invariant; $h_-\mapsto -h_-$ & Symmetric and skew-symmetric effective-matrix coordinates \\
+$\psi(x)$ & Signed square-root + $\ell_2$ norm via Equation~\eqref{eq:powernorm} & Preserves sign pattern & Branchwise normalization before 128-unit GELU binary head \\
+$|h_-|$ & Coordinatewise absolute odd vector & Invariant (collapses $2^k$ patterns) & Representation-invariant odd input tested in ABS-E/O and ODD-ONLY \\
+$f_{\mathrm{orb}}$ & Average of $g$ at $+h_-$ and $-h_-$ via Equation~\eqref{eq:orbitavg} & Prediction invariant & Exact $\mathbb{Z}_2$ inference symmetrization without sign deletion \\
+$d_i$ & $\|h_{-,i}^{\mathrm{conflict}}\|_2 - \|h_{-,i}^{\mathrm{aligned}}\|_2$ & Scalar magnitude difference & Post-training diagnostic testing scalar contradiction-strength hypothesis \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Exchange Analysis of a Shared Hirota Bilinear Operator}\label{sec:theory}
+
+\subsection{Shared Bilinear Operator and Effective Matrices}\label{sec:hirota_op}
+Following the Hirota bilinear neural layer~\cite{tuan2026hirota}, the shared operator combines a direct Hadamard product $h(v,t)$ with an $\alpha$-weighted rank-$r$ bilinear term $b(v,t)$ for $v,t\in\mathbb{R}^d$:
+\begin{align}
+h(v,t) &= (v^{\top}W_1)\odot(t^{\top}W_2), \label{eq:hbranch}\\
+b(v,t) &= \bigl[(v^{\top}W_3)\odot(t^{\top}W_4)\bigr]V, \label{eq:bbranch}\\
+\B(v,t) &= h(v,t) + \alpha\,b(v,t) + b_0, \label{eq:balpha}
+\end{align}
+where $W_1,W_2\in\mathbb{R}^{d\times u}$, $W_3,W_4\in\mathbb{R}^{d\times r}$, $V\in\mathbb{R}^{r\times u}$, and $b_0\in\mathbb{R}^u$. In the fixed evaluation configuration, $d=u=192$, $r=32$, and $\alpha=0.25$ (selected during development ablation). Letting $w_{\ell,j}$ denote column $j$ of matrix $W_\ell$, each output coordinate $k\in\{1,\dots,u\}$ admits the exact effective bilinear matrix representation in Equation~\eqref{eq:effectiveA}:
+\begin{equation}\label{eq:effectiveA}
+A_k = w_{1,k}w_{2,k}^{\top} + \alpha\sum_{j=1}^{r} V_{jk}\,w_{3,j}w_{4,j}^{\top},
+\end{equation}
+such that
+\begin{equation}\label{eq:matrixform}
+B_{\alpha,k}(v,t) = v^{\top}A_k t + b_{0,k}.
+\end{equation}
+Because both directional calls $\B(v,t)$ and $\B(t,v)$ reuse the exact same weight tensors in Equations~\eqref{eq:hbranch}, \eqref{eq:bbranch}, and~\eqref{eq:balpha}, the shared operator introduces the parameter count in Equation~\eqref{eq:opparams},
+\begin{equation}\label{eq:opparams}
+N_B = 2d(u+r) + ru + u
+\end{equation}
+trainable parameters ($92{,}352$ for $d=u=192, r=32$), without doubling parameter storage under bidirectional evaluation.
+
+\subsection{Exchange Coordinates, Quotient Collapse, and Orbit Averaging}\label{sec:props}
+As illustrated in Figure~\ref{fig:architecture}, projected features $v,t\in\mathbb{R}^{192}$ flow through the shared Hirota operator in both orders before passing through even--odd projectors and alternative decision branches. Let the ordered interaction vector and swap matrix be defined as in Equation~\eqref{eq:exchange}:
+\begin{equation}\label{eq:exchange}
+x(v,t) = \begin{bmatrix}\B(v,t)\\ \B(t,v)\end{bmatrix}, \qquad
+S\begin{bmatrix}a\\b\end{bmatrix} = \begin{bmatrix}b\\a\end{bmatrix},
+\end{equation}
+with $S^2=I$. The two orthogonal projectors in Equation~\eqref{eq:projectors} for the irreducible representations of $\mathbb{Z}_2$,
+\begin{equation}\label{eq:projectors}
+\Pi_+ = \frac{I+S}{2}, \qquad \Pi_- = \frac{I-S}{2},
+\end{equation}
+define the exchange-even and exchange-odd coordinates:
+\begin{align}
+\hp(v,t) &= \frac{\B(v,t)+\B(t,v)}{2}, \nonumber\\
+\hm(v,t) &= \frac{\B(v,t)-\B(t,v)}{2}. \label{eq:evenodd}
+\end{align}
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig1.pdf}
+\caption{End-to-end exchange-analysis pipeline, information boundary, and evaluation contrast. Panel~(a) shows a CLASH-style aligned versus minimally edited contradictory caption pair mapped through fixed-weight encoders ($E_v, E_t$; $d_0=512$ for ViT-B/32 and $d_0=768$ for SigLIP-B/16) that remain modality-specific and are never exchanged. Panel~(b) traces trainable modality projections into $\mathbb{R}^{192}$, shared Hirota-inspired bilinear evaluations $B_{0.25}(v,t)$ and $B_{0.25}(t,v)$, exact invertible even--odd decomposition $(h_+, h_-)$ (Proposition~\ref{prop:invertible}), and the compared representation, prediction-invariance, and single-branch heads feeding the 128-unit GELU classifier. Panel~(c) summarizes measured ViT-B/32 outcomes from Tables~\ref{tab:transfer_clash}, \ref{tab:sugar}, and~\ref{tab:transfer_ext} across CLASH (five-seed transfer AUROC), SugarCrepe (non-pooled development pair accuracy), ARO VG-Relation, and Winoground, alongside signed versus absolute odd-channel probe accuracy.}
+\label{fig:architecture}
+\end{figure*}
+
+\begin{proposition}[Exchange decomposition and invertibility]\label{prop:invertible}
+For every $v,t\in\mathbb{R}^d$, $\hp(t,v)=\hp(v,t)$ and $\hm(t,v)=-\hm(v,t)$. The map from the ordered pair $(\B(v,t),\B(t,v))$ to $(\hp,\hm)$ is invertible, with
+\begin{equation}\label{eq:inverse}
+\B(v,t) = \hp + \hm, \qquad \B(t,v) = \hp - \hm.
+\end{equation}
+For every output coordinate $k\in\{1,\dots,u\}$,
+\begin{align}
+h_{+,k}(v,t) &= v^{\top}\frac{A_k+A_k^{\top}}{2}t + b_{0,k}, \label{eq:symmatrix}\\
+h_{-,k}(v,t) &= v^{\top}\frac{A_k-A_k^{\top}}{2}t. \label{eq:skewmatrix}
+\end{align}
+\end{proposition}
+\begin{proof}
+Interchanging $v$ and $t$ swaps the two terms in Equation~\eqref{eq:evenodd}, leaving $\hp$ unchanged and negating $\hm$. Adding and subtracting the two equations recovers Equation~\eqref{eq:inverse}. Substituting $B_{\alpha,k}(t,v)=t^{\top}A_k v + b_{0,k}=v^{\top}A_k^{\top}t + b_{0,k}$ from Equation~\eqref{eq:matrixform} into Equation~\eqref{eq:evenodd} yields Equations~\eqref{eq:symmatrix} and~\eqref{eq:skewmatrix}.
+\end{proof}
+
+Proposition~\ref{prop:invertible} implies that switching between $(\B(v,t),\B(t,v))$ and $(\hp,\hm)$ creates zero new information prior to nonlinear normalization or invariantization. Moreover, while exact invariance is desirable in symmetric tasks, imposing prediction invariance directly on a linear classifier eliminates the signed odd channel entirely.
+
+\begin{proposition}[Linear prediction invariance removes the signed odd channel]\label{prop:linearinv}
+Consider a linear logit over even and odd coordinates as in Equation~\eqref{eq:linearlogit},
+\begin{equation}\label{eq:linearlogit}
+\ell(p,q) = a^{\top}p + b^{\top}q + c,
+\end{equation}
+with $p,q\in\mathbb{R}^u$. If $\ell(p,q)=\ell(p,-q)$ for every $p$ and $q$, then $b=0$.
+\end{proposition}
+\begin{proof}
+Equating $\ell(p,q)$ and $\ell(p,-q)$ gives $2b^{\top}q=0$ for every $q\in\mathbb{R}^u$, which holds if and only if $b=0$.
+\end{proof}
+
+Retaining odd-channel signal under exchange invariance therefore requires either an even nonlinear feature map of $\hm$ or a nonlinear classifier symmetrized over the exchange orbit. Writing $K_k=(A_k-A_k^{\top})/2$ in Equation~\eqref{eq:skewmatrix} further gives $x^{\top}K_k x=0$ whenever $v=t$, along with the operator-norm bound
+\begin{equation}\label{eq:oddbound}
+|h_{-,k}(v,t)| \le \|K_k\|_2\,\|v\|_2\,\|t\|_2.
+\end{equation}
+Because Equation~\eqref{eq:oddbound} depends on learned skew-symmetric geometry and relative latent orientation rather than a calibrated semantic conflict scale, scalar magnitude $\|\hm\|_2$ cannot be assumed by algebra alone to measure contradiction severity.
+
+In implementation, a signed square-root power normalization followed by $\ell_2$ scaling,
+\begin{equation}\label{eq:powernorm}
+\psiop(x) = \frac{\operatorname{sign}(x)\odot\sqrt{|x|+\varepsilon}}{\bigl\|\operatorname{sign}(x)\odot\sqrt{|x|+\varepsilon}\bigr\|_2},
+\end{equation}
+with \(\varepsilon=10^{-8}\), is applied branchwise to construct the representations in Equations~\eqref{eq:zraw}, \eqref{eq:zsigned}, \eqref{eq:zabs}, and~\eqref{eq:zone}:
+\begin{align}
+z_{\mathrm{raw}} &= \bigl[\psiop(\B(v,t));\;\psiop(\B(t,v))\bigr], \label{eq:zraw}\\
+z_{\mathrm{signed}} &= \bigl[\psiop(\hp);\;\psiop(\hm)\bigr], \label{eq:zsigned}\\
+z_{\mathrm{abs}} &= \bigl[\psiop(\hp);\;\psiop(|\hm|)\bigr], \label{eq:zabs}\\
+z_{+} &= \psiop(\hp), \qquad z_{-,|\cdot|} = \psiop(|\hm|), \qquad z_{-,\mathrm{s}} = \psiop(\hm). \label{eq:zone}
+\end{align}
+Although $z_{\mathrm{abs}}$ satisfies Equation~\eqref{eq:reprinv} by construction, coordinatewise absolute value imposes a strictly coarser quotient than required by global $\mathbb{Z}_2$ exchange symmetry, as formalized in Proposition~\ref{prop:overinv} and illustrated in Figure~\ref{fig:geometry}.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig2.pdf}
+\caption{Exchange geometry, quotient sign collapse, and leakage-resistant evaluation partitions. Panel~(a) summarizes the $\mathbb{Z}_2$ exchange projectors $\Pi_+$ and $\Pi_-$ yielding an invertible coordinate map before normalization (Proposition~\ref{prop:invertible}). Panel~(b) illustrates how coordinatewise absolute value collapses $2^k$ sign configurations ($2^{k-1}$ distinct $\mathbb{Z}_2$ orbits) into one point for $k\ge 2$ (Proposition~\ref{prop:overinv}), whereas orbit averaging preserves cross-orbit distinctions (Proposition~\ref{prop:orbit}). Panel~(c) shows the COCO-image-ID-disjoint train, validation, and confirmation partitions alongside the excluded diagnostic pool ($1{,}289$ IDs) and the separate SugarCrepe, ARO, and Winoground external evaluation boundaries.}
+\label{fig:geometry}
+\end{figure*}
+
+\begin{proposition}[Coordinatewise absolute value is a coarser quotient]\label{prop:overinv}
+Let $q\in\mathbb{R}^m$ contain $k\ge 1$ nonzero entries, so that the $\mathbb{Z}_2$ exchange orbit of $q$ is $\{q,-q\}$. Coordinatewise absolute value maps all $2^k$ independent coordinate-sign configurations of the nonzero entries to $|q|$, even though those vectors form $2^{k-1}$ distinct exchange orbits. Consequently, for $k\ge 2$, coordinatewise absolute value identifies exchange-inequivalent vectors.
+\end{proposition}
+\begin{proof}
+Flipping signs independently across the $k$ nonzero entries generates $2^k$ distinct vectors sharing identical coordinatewise magnitudes. Global sign negation pairs each vector with exactly one opposite partner, partitioning the $2^k$ vectors into $2^{k-1}$ disjoint two-element orbits. Coordinatewise $|\cdot|$ sends every orbit to $|q|$, merging at least two inequivalent orbits whenever $k\ge 2$.
+\end{proof}
+
+To test whether coordinatewise sign deletion helps or hinders prediction, ORBIT-AVG avoids $|\hm|$ by averaging a deterministic binary probability head \(g = \sigma \circ \mathrm{MLP}\) over both global sign orientations of the signed odd branch. Probabilities are mapped to clamped logits over \([10^{-6}, 1-10^{-6}]\) for binary cross-entropy training:
+\begin{equation}\label{eq:orbitavg}
+f_{\mathrm{orb}}(\hp,\hm) = \frac{g\bigl(\psiop(\hp),\psiop(\hm)\bigr) + g\bigl(\psiop(\hp),-\psiop(\hm)\bigr)}{2}.
+\end{equation}
+
+\begin{proposition}[Deterministic orbit-averaged invariance]\label{prop:orbit}
+For any deterministic classifier $g$, the orbit-averaged predictor in Equation~\eqref{eq:orbitavg} satisfies $f_{\mathrm{orb}}(\hp,-\hm)=f_{\mathrm{orb}}(\hp,\hm)$.
+\end{proposition}
+\begin{proof}
+Substituting $-\hm$ for $\hm$ in Equation~\eqref{eq:orbitavg} exchanges the two summands while leaving their arithmetic mean identical.
+\end{proof}
+
+As an analytical reference, the rank-one outer product in Equation~\eqref{eq:outerinv},
+\begin{equation}\label{eq:outerinv}
+G(q) = q q^{\top}
+\end{equation}
+is a complete global-sign invariant ($qq^{\top}=rr^{\top}\implies r=\pm q$ for nonzero $q,r$). Exact $\mathbb{Z}_2$ representation invariance therefore exists without collapsing relative coordinate signs, although quadratic dimension $O(u^2)$ makes that map unsuitable for a compact fusion head. The evaluated shared-operator variants in Table~\ref{tab:variants} span this design space at fixed parameter budget ($339{,}137$ parameters for ViT-B/32 bidirectional heads and $314{,}561$ for single-branch ablations; $437{,}441$ and $412{,}865$ for SigLIP-B/16). Comparing $z_{-,|\cdot|}$ (ODD-ONLY) directly against $z_{-,\mathrm{s}}$ (ODD-SIGNED-ONLY) isolates the empirical impact of Proposition~\ref{prop:overinv}'s sign collapse at identical parameter and FLOP budgets.
+
+\begin{table*}[ht!]
+\caption{Structural Properties of Evaluated Shared-Operator Variants (Identical Projection Width $d=u=192$ and Matched Parameter Counts Within Each Backbone)}
+\label{tab:variants}
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{@{}P{0.15\textwidth}P{0.20\textwidth}P{0.08\textwidth}P{0.19\textwidth}Y@{}}
+\toprule
+Variant & Classifier Input & Width & Exchange Property & Information and Compute Trade-Off \\
+\midrule
+RAW-BIDIR & $[\psi(B_{vt});\psi(B_{tv})]$ & $2u$ & Block-swap equivariant & Retains both ordered interactions; 2 operator calls \\
+SIGNED-E/O & $[\psi(h_+);\psi(h_-)]$ & $2u$ & Even fixed; odd sign-reversing & Invertible basis change before normalization; 2 operator calls \\
+ABS-E/O (SD-HBF) & $[\psi(h_+);\psi(|h_-|)]$ & $2u$ & Representation invariant & Coarser $2^k$-pattern quotient (Proposition~\ref{prop:overinv}); 2 operator calls \\
+ORBIT-AVG & $g(\psi(h_+),\pm\psi(h_-))$ averaged & $2u$ & Exact $\mathbb{Z}_2$ prediction invariant & Preserves signed odd orientation internally; 2 operator + 2 head calls \\
+PLUS-ONLY & $\psi(h_+)$ & $u$ & Representation invariant & Removes entire odd subspace ($314{,}561$ / $412{,}865$ params) \\
+ODD-SIGNED-ONLY & $\psi(h_-)$ & $u$ & Odd sign-reversing & Removes even subspace while retaining odd signs (tests Proposition~\ref{prop:overinv}) \\
+ODD-ONLY & $\psi(|h_-|)$ & $u$ & Representation invariant & Removes even subspace and deletes odd coordinate signs \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Experimental Design and Evaluation Protocols}\label{sec:experiment}
+
+\subsection{Three Non-Overlapping Evaluation Protocols}\label{sec:eval_protocols}
+To keep exploratory model selection, primary confirmation, and cross-backbone generalization strictly unconfounded, empirical results are partitioned into three non-pooled evaluation protocols. The Development Protocol comprises the preliminary experimental suite run prior to the group-disjoint confirmation split. First, (1) a three-seed $\alpha$-ablation ($[42, 2026, 27182]$) compares H+0.25B, learned H+$\alpha$B, H+0.50B, H-only, H+B, and B-only, fixing $\alpha=0.25$. Second, (2) a three-seed swap-and-ranking ablation shows that pairwise ranking did not improve SD-HBF AUROC. Third, (3) a five-seed baseline comparison ($[13, 42, 2026, 31415, 27182]$) tests MUTAN, BLOCK, SD-HBF (ABS-E/O), MFB, and MCB. Fourth, (4) head-only profiling records parameter counts, batch-1 profiler FLOPs, and batch-256 timings. Fifth, (5) zero-shot external transfer evaluates SugarCrepe ($7{,}511$ pairs across $1{,}560$ COCO val2017 images)~\cite{hsieh2023sugarcrepe} without target-set tuning. Sixth, (6) a ranking-alignment control adds CLASH-validated pairwise ranking losses to MUTAN, BLOCK, and SD-HBF.
+
+The Primary Confirmation Protocol constructs a leakage-resistant evaluation over the $18{,}097$ image-centered records of the released CLASH fine-tuning corpus~\cite{popordanoska2026clash}. Each source record produces one aligned caption row ($y=0$) and one minimally edited contradicting row ($y=1$). As depicted in Figure~\ref{fig:geometry}(c), records are grouped strictly by COCO image identity before row expansion, yielding $12{,}667$ training images ($25{,}334$ rows), $2{,}715$ validation images ($5{,}430$ rows), and $2{,}715$ confirmation images ($5{,}430$ rows). The partitions share zero image IDs, and all $1{,}289$ previously inspected CLASH diagnostic identities sit in an excluded pool. Ten matched random seeds ($\{13,42,2026,31415,27182,7,73,101,1009,4099\}$) evaluate six shared-operator variants alongside capacity-matched MUTAN, MFB, BLOCK, and MCB baselines on OpenCLIP ViT-B/32. The first five selected seeds drive capacity sweeps and final-model mechanism probes. Because development-protocol SugarCrepe models were trained prior to the COCO-ID-disjoint split, development and confirmation metrics are never pooled into a single target quantity.
+
+The Cross-Backbone Transfer Protocol runs a controlled five-seed ($[13, 42, 2026, 31415, 27182]$) cross-encoder and order-sensitive transfer evaluation on an NVIDIA RTX A2000 8GB GPU. Experiments use the identical COCO-ID-disjoint CLASH split ($25{,}334$ train, $5{,}430$ validation, $5{,}430$ confirmation rows; zero missing images) under two fixed-weight OpenCLIP backbones: ViT-B/32 (LAION-2B, $d_0=512$) and ViT-B-16-SigLIP (WebLI, $d_0=768$)~\cite{zhai2023siglip}. Evaluated models include seven shared-operator variants (adding ODD-SIGNED-ONLY), MUTAN-r1, MUTAN-r5, MFB-f2, BLOCK-r1, and parameter-free zero-shot cosine COSINE\_ZS. Every trained head is held fixed upon validation early stopping and tested zero-shot without target-set tuning on three external compositional benchmarks. Those benchmarks are ARO Visual Genome Relation ($23{,}937$ relation-swap pairs), ARO Visual Genome Attribution ($28{,}748$ attribute-swap pairs)~\cite{yuksekgonul2023aro}, and Winoground ($400$ image--caption quads)~\cite{thrush2022winoground}. The transfer protocol also runs post-training linear probes comparing $h_+$, signed $h_-$, collapsed $|h_-|$, and scalar $\|h_-\|_2$ across CLASH, ARO, and Winoground under both zero-shot CLASH-probe transfer and five-fold pair-grouped in-domain cross-validation.
+
+\subsection{Architecture, Optimization, and Statistical Estimands}\label{sec:stats}
+All compared heads consume identical fixed embeddings ($d_0=512$ for ViT-B/32; $d_0=768$ for SigLIP-B/16), projected to $d=192$ via Equation~\eqref{eq:projection}. The shared Hirota operator uses $u=192$, $r=32$, and $\alpha=0.25$. Each classifier head applies a 128-unit GELU hidden layer, dropout $0.20$, and a sigmoid output. Training uses AdamW (learning rate $2\times 10^{-4}$, weight decay $10^{-4}$, gradient clipping $1.0$, batch size $512$, maximum $30$ epochs). Learning-rate decay uses reduce-on-plateau patience $2$ down to $10^{-6}$, with early stopping on validation AUROC at patience $4$. All baselines (MCB, MFB, MUTAN, BLOCK) share identical fixed embeddings, projections, optimizer settings, seeds, and validation weight-state restoration.
+
+For seed-matched confirmation ($S=10$ in primary confirmation; $S=5$ in cross-backbone transfer), seed-level mean AUROC and paired seed- and image-matched differences follow Equation~\eqref{eq:seedmean}:
+\begin{equation}\label{eq:seedmean}
+\bar{A}_m = \frac{1}{S}\sum_{s=1}^{S} A_{m,s}, \qquad
+\Delta_{a,b} = \frac{1}{S}\sum_{s=1}^{S}\bigl(A_{a,s}-A_{b,s}\bigr).
+\end{equation}
+Inferential uncertainty for the planned contrasts (ABS-E/O minus RAW-BIDIR, SIGNED-E/O, ORBIT-AVG, PLUS-ONLY, MUTAN-r1, and MUTAN-r5) uses $1{,}000$ hierarchical bootstrap replicates. Resampling draws both seed identities and confirmation COCO image clusters ($2{,}715$) with replacement, keeping aligned and conflicting rows from the same image together. For primary confirmation post-training diagnostics on the first five seeds, standard-scaled logistic-regression probes are fit on fixed training coordinates for $h_+$ and $|h_-|$ alongside a label-randomized negative control. Scalar odd-norm monotonicity is tested via the image-centered difference in Equation~\eqref{eq:odddelta}:
+\begin{equation}\label{eq:odddelta}
+d_i = \|h_{-,i}^{\mathrm{conflict}}\|_2 - \|h_{-,i}^{\mathrm{aligned}}\|_2,
+\end{equation}
+summarized via mean difference and positive fraction $P(d_i>0)$ with $500$ image-cluster bootstrap replicates per seed. Exchange implementation consistency is audited numerically on $256$ confirmation rows. Under the transfer protocol, Winoground evaluation reports the standard Text, Image, and Group quadrant metrics alongside pairwise caption accuracy and binary AUROC over the $800$ aligned versus swapped pairs~\cite{thrush2022winoground}.
+
+\section{Results and Mechanistic Diagnostics}\label{sec:results}
+
+\subsection{RQ1: Group-Disjoint CLASH Confirmation Across Backbones}\label{sec:rq1}
+Ten-seed COCO-ID-disjoint confirmation metrics appear alongside five-seed development-protocol baselines in Table~\ref{tab:main}, while five-seed cross-backbone CLASH results appear in Table~\ref{tab:transfer_clash}. Confirmation AUROC forests and hierarchical paired bootstrap intervals are displayed in Figure~\ref{fig:mainforest}. Across ten matched confirmation seeds, MUTAN-r5 achieves the highest mean AUROC at $0.817913\pm 0.001562$ ($591{,}041$ parameters), followed by MUTAN-r2 ($0.814716\pm 0.001930$). The four full-width shared-operator variants cluster tightly between $0.809547$ and $0.811865$: RAW-BIDIR ($0.811865\pm 0.002573$), ORBIT-AVG ($0.811020\pm 0.001282$), ABS-E/O ($0.810196\pm 0.002001$), and SIGNED-E/O ($0.809547\pm 0.002611$). Those four variants closely match PLUS-ONLY ($0.811015\pm 0.001676$), MFB-f2 ($0.811434\pm 0.001639$), MCB-d1024 ($0.809901\pm 0.001484$), and BLOCK-r1 ($0.808520\pm 0.002439$). By contrast, ODD-ONLY drops sharply to $0.764791\pm 0.004544$.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig3.pdf}
+\caption{Group-disjoint CLASH confirmation and hierarchical paired bootstrap contrasts across the Primary Confirmation (10-seed ViT-B/32) and Cross-Backbone Transfer (5-seed ViT-B/32 and SigLIP-B/16) protocols. Panel~(a) compares confirmation AUROC (mean $\pm$ 1~SD, $2{,}715$ COCO image clusters) across bilinear baselines, shared-operator variants, and single-branch ablations, highlighting that ODD-SIGNED-ONLY avoids the $|h_-|$ degradation of ODD-ONLY. Panel~(b) plots $1{,}000$-replicate hierarchical seed-by-image-cluster paired $95\%$ bootstrap intervals for ABS-E/O minus each prespecified comparator, confirming statistical parity among shared-operator controls and lower AUROC than MUTAN-r5 across all three cohorts.}
+\label{fig:mainforest}
+\end{figure*}
+
+\begin{table*}[ht!]
+\caption{Primary Ten-Seed COCO-ID-Disjoint CLASH Confirmation and Five-Seed Development Benchmark Comparison (OpenCLIP ViT-B/32)}
+\label{tab:main}
+\centering\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model & Conf. AUROC (10s) & Conf. AUPRC & Conf. $F_1$ & Val AUROC & Dev. AUROC (5s) & Params \\
+\midrule
+MUTAN-r5 & $0.817913\pm 0.001562$ & $0.832704$ & $0.730204$ & $0.818731$ & $0.817747\pm 0.004093$ & 591,041 \\
+MUTAN-r2 & $0.814716\pm 0.001930$ & $0.830392$ & $0.725944$ & $0.815656$ & --- & 369,857 \\
+BLOCK (Dev.) & --- & --- & --- & --- & $0.812936\pm 0.003064$ & 554,177 \\
+RAW-BIDIR & $0.811865\pm 0.002573$ & $0.827399$ & $0.723778$ & $0.814086$ & --- & 339,137 \\
+MFB-f2 & $0.811434\pm 0.001639$ & $0.827800$ & $0.724083$ & $0.812911$ & $0.808772\pm 0.003953$ & 369,665 / 590,849 \\
+ORBIT-AVG & $0.811020\pm 0.001282$ & $0.826011$ & $0.726479$ & $0.813106$ & --- & 339,137 \\
+PLUS-ONLY & $0.811015\pm 0.001676$ & $0.826083$ & $0.725234$ & $0.813500$ & --- & 314,561 \\
+ABS-E/O (SD-HBF) & $0.810196\pm 0.002001$ & $0.825692$ & $0.721783$ & $0.811632$ & $0.810935\pm 0.003240$ & 339,137 \\
+MCB-d1024 & $0.809901\pm 0.001484$ & $0.825705$ & $0.724136$ & $0.809767$ & $0.807135\pm 0.002662$ & 328,705 / 459,777 \\
+SIGNED-E/O & $0.809547\pm 0.002611$ & $0.825046$ & $0.722007$ & $0.811908$ & --- & 339,137 \\
+BLOCK-r1 & $0.808520\pm 0.002439$ & $0.822671$ & $0.721969$ & $0.810568$ & --- & 305,345 \\
+ODD-ONLY & $0.764791\pm 0.004544$ & $0.781156$ & $0.690407$ & $0.764831$ & --- & 314,561 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[ht!]
+\caption{Five-Seed Cross-Backbone CLASH Confirmation Under the Transfer Protocol (ViT-B/32 vs. ViT-B-16-SigLIP)}
+\label{tab:transfer_clash}
+\centering\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{OpenCLIP ViT-B/32 ($d_0=512$)} & \multicolumn{4}{c}{OpenCLIP ViT-B-16-SigLIP ($d_0=768$)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Model & AUROC (5 seeds) & AUPRC & $F_1$ & Params & AUROC (5 seeds) & AUPRC & $F_1$ & Params \\
+\midrule
+MUTAN-r5 & $0.8242\pm 0.0028$ & $0.8387$ & $0.7352$ & 591,041 & $0.8400\pm 0.0026$ & $0.8534$ & $0.7560$ & 689,345 \\
+MFB-f2 & $0.8209\pm 0.0031$ & $0.8357$ & $0.7289$ & 369,665 & $0.8354\pm 0.0014$ & $0.8489$ & $0.7460$ & 467,969 \\
+MUTAN-r1 & $0.8192\pm 0.0022$ & $0.8339$ & $0.7338$ & 296,129 & $0.8369\pm 0.0024$ & $0.8504$ & $0.7509$ & 394,433 \\
+ABS-E/O (SD-HBF) & $0.8192\pm 0.0027$ & $0.8328$ & $0.7322$ & 339,137 & $0.8348\pm 0.0023$ & $0.8478$ & $0.7456$ & 437,441 \\
+RAW-BIDIR & $0.8181\pm 0.0025$ & $0.8321$ & $0.7336$ & 339,137 & $0.8350\pm 0.0029$ & $0.8476$ & $0.7477$ & 437,441 \\
+PLUS-ONLY & $0.8181\pm 0.0018$ & $0.8340$ & $0.7299$ & 314,561 & $0.8341\pm 0.0021$ & $0.8470$ & $0.7483$ & 412,865 \\
+SIGNED-E/O & $0.8180\pm 0.0024$ & $0.8329$ & $0.7311$ & 339,137 & $0.8330\pm 0.0015$ & $0.8462$ & $0.7479$ & 437,441 \\
+ORBIT-AVG & $0.8179\pm 0.0028$ & $0.8321$ & $0.7305$ & 339,137 & $0.8352\pm 0.0015$ & $0.8486$ & $0.7486$ & 437,441 \\
+BLOCK-r1 & $0.8161\pm 0.0013$ & $0.8308$ & $0.7315$ & 305,345 & $0.8328\pm 0.0024$ & $0.8460$ & $0.7468$ & 403,649 \\
+ODD-SIGNED-ONLY & $0.8158\pm 0.0028$ & $0.8326$ & $0.7268$ & 314,561 & $0.8311\pm 0.0013$ & $0.8450$ & $0.7435$ & 412,865 \\
+ODD-ONLY & $0.7934\pm 0.0020$ & $0.8107$ & $0.7071$ & 314,561 & $0.8172\pm 0.0020$ & $0.8353$ & $0.7248$ & 412,865 \\
+COSINE\_ZS & $0.7015$ & $0.7032$ & $0.0000$ & 0 & $0.7188$ & $0.7268$ & $0.0218$ & 0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+In the five-seed development benchmark, MFB used $590{,}849$ trainable parameters and MCB used $459{,}777$ trainable ($1{,}246{,}209$ total) parameters, whereas confirmation MFB-f2 ($369{,}665$) and MCB-d1024 ($328{,}705$) match the compact parameter regime.
+
+As quantified in Figure~\ref{fig:mainforest}(b), hierarchical paired bootstrap contrasts yield identical structural conclusions across primary confirmation and cross-backbone transfer. First, in primary confirmation, ABS-E/O shows statistical parity with all same-operator controls. Paired differences are $\Delta(\text{ABS-E/O}-\text{RAW-BIDIR})=-0.001650$ ($95\%$ CI $[-0.004166, +0.001067]$), $\Delta(\text{ABS-E/O}-\text{SIGNED-E/O})=+0.000719$ ($[-0.002256, +0.003744]$), and $\Delta(\text{ABS-E/O}-\text{ORBIT-AVG})=-0.000830$ ($[-0.002667, +0.001042]$). Under cross-backbone transfer, every same-operator contrast likewise straddles zero on ViT-B/32 ($\Delta(\text{ABS-E/O}-\text{RAW-BIDIR})=+0.001008$, $[-0.002264, +0.004569]$; $\Delta(\text{ABS-E/O}-\text{ORBIT-AVG})=+0.001265$, $[-0.000960, +0.003757]$). The same parity holds on SigLIP ($\Delta(\text{ABS-E/O}-\text{RAW-BIDIR})=-0.000160$, $[-0.004246, +0.003356]$; $\Delta(\text{ABS-E/O}-\text{ORBIT-AVG})=-0.000332$, $[-0.003087, +0.002420]$). Second, against MUTAN-r5, ABS-E/O stays strictly below zero in every cohort: $-0.007685$ ($[-0.010520, -0.004767]$) in primary confirmation, $-0.005096$ ($[-0.008608, -0.001709]$) on transfer-protocol ViT-B/32, and $-0.005134$ ($[-0.009091, -0.001364]$) on SigLIP. Against compact MUTAN-r1, ABS-E/O ties on ViT-B/32 ($-0.000048$, $[-0.004474, +0.004283]$) and trails slightly on SigLIP ($-0.002059$, $[-0.005348, +0.001475]$) while using $43{,}008$ more parameters.
+
+\subsection{RQ2: Odd-Channel Probes, Quotient Sign Loss, and Scalar Odd Norm}\label{sec:rq2}
+Although PLUS-ONLY ($0.811015$ in primary confirmation; $0.8181$ and $0.8341$ in cross-backbone transfer) nearly reproduces full ABS-E/O, removing the odd branch from the end-task classifier does not imply that $h_-$ is uninformative noise. As shown in Figure~\ref{fig:mechanism}(a), five-seed linear probes on fixed confirmation ABS-E/O models reach $0.8050\pm 0.0019$ AUROC on even coordinates and $0.6439\pm 0.0080$ AUROC on $|h_-|$ coordinates, well above the randomized-label negative control ($0.5006\pm 0.0244$). Development-protocol diagnostics confirm this multivariate structure: an odd-coordinate linear probe reaches $0.6932$ AUROC ($95\%$ bootstrap CI $[0.6735, 0.7135]$) and transfers across contradiction types (object-to-attribute $0.6599$; attribute-to-object $0.6860$).
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig4.pdf}
+\caption{Odd-channel mechanism probes and image-centered scalar norm diagnostics. Panel~(a) plots five-seed primary confirmation linear probes on fixed ABS-E/O representations alongside development $|h_-|$ probes and transfer-protocol SIGNED-E/O probes across $h_+$, signed $h_-$, collapsed $|h_-|$, and scalar $\|h_-\|_2$ on ViT-B/32 and SigLIP-B/16, demonstrating that signed $h_-$ retains $0.8045$--$0.8221$ AUROC compared with $0.6238$--$0.6439$ after absolute collapse. Panel~(b) plots the per-seed fraction of image-centered pairs where conflicting captions yield larger odd norm than aligned captions under primary confirmation (mean $0.5209\pm 0.0181$) alongside development ($0.5454$) and transfer-protocol ($0.5182$ and $0.5128$) references.}
+\label{fig:mechanism}
+\end{figure*}
+
+The transfer protocol directly tests the algebraic prediction of Proposition~\ref{prop:overinv} by comparing signed $h_-$ against collapsed $|h_-|$ in both end-task heads (Table~\ref{tab:transfer_clash}) and post-training linear probes (Table~\ref{tab:transfer_probes}). At matched parameter and FLOP counts ($314{,}561$ parameters on ViT-B/32; $412{,}865$ on SigLIP), ODD-SIGNED-ONLY reaches $0.8158\pm 0.0028$ CLASH AUROC on ViT-B/32 and $0.8311\pm 0.0013$ on SigLIP. Those scores beat ODD-ONLY ($|h_-|$) at $0.7934\pm 0.0020$ and $0.8172\pm 0.0020$ by $+0.0224$ and $+0.0139$, respectively. In fixed-weight SIGNED-E/O linear probes (Table~\ref{tab:transfer_probes} and Figure~\ref{fig:mechanism}(a)), signed $h_-$ reaches $0.8045\pm 0.0030$ AUROC on ViT-B/32 and $0.8221\pm 0.0028$ on SigLIP, matching or slightly exceeding $h_+$ ($0.7929$ and $0.8089$). Applying coordinatewise $|\cdot|$ drops probe AUROC by $-0.1807$ and $-0.1782$ down to $0.6238\pm 0.0107$ and $0.6439\pm 0.0082$. Even inside fixed ABS-E/O heads whose classifier received only $|h_-|$, the internal pre-modulus signed $h_-$ still beats $|h_-|$ on CLASH ($0.6970$ versus $0.6343$ on ViT-B/32; $0.7113$ versus $0.6357$ on SigLIP).
+
+\begin{table*}[ht!]
+\caption{Cross-Backbone Channel Probes Comparing Symmetric $h_+$, Signed $h_-$, Absolute $|h_-|$, and Scalar Norm $\|h_-\|_2$ Across CLASH, ARO, and Winoground (5 Seeds)}
+\label{tab:transfer_probes}
+\centering\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lllrrrr@{}}
+\toprule
+Dataset & Probe Protocol & Backbone (Head) & $h_+$ AUROC / Acc. & Signed $h_-$ AUROC / Acc. & Abs. $|h_-|$ AUROC / Acc. & Scalar $\|h_-\|_2$ \\
+\midrule
+CLASH confirm & Train $\to$ Confirm & ViT-B/32 (SIGNED-E/O) & $0.7929$ / $0.8099$ & $0.8045$ / $0.8164$ & $0.6238$ / $0.6385$ & $0.4751$ / $0.4558$ \\
+CLASH confirm & Train $\to$ Confirm & SigLIP (SIGNED-E/O) & $0.8089$ / $0.8269$ & $0.8221$ / $0.8370$ & $0.6439$ / $0.6564$ & $0.4715$ / $0.4519$ \\
+CLASH confirm & Train $\to$ Confirm & ViT-B/32 (ABS-E/O) & $0.8170$ / $0.8231$ & $0.6970$ / $0.7192$ & $0.6343$ / $0.6489$ & $0.5197$ / $0.5182$ \\
+CLASH confirm & Train $\to$ Confirm & SigLIP (ABS-E/O) & $0.8329$ / $0.8493$ & $0.7113$ / $0.7322$ & $0.6357$ / $0.6515$ & $0.5173$ / $0.5128$ \\
+ARO VG-Att & CLASH probe zero-shot & SigLIP (SIGNED-E/O) & $0.5442$ / $0.6069$ & $0.5455$ / $0.6024$ & $0.5186$ / $0.5281$ & $0.4928$ / $0.4682$ \\
+ARO VG-Att & 5-fold in-domain CV & ViT-B/32 (SIGNED-E/O) & $0.5728$ / $0.6679$ & $0.5699$ / $0.6568$ & $0.5623$ / $0.6164$ & $0.4981$ / $0.4920$ \\
+ARO VG-Att & 5-fold in-domain CV & SigLIP (SIGNED-E/O) & $0.5994$ / $0.6845$ & $0.5980$ / $0.6808$ & $0.5916$ / $0.6430$ & $0.4928$ / $0.4682$ \\
+ARO VG-Rel & 5-fold in-domain CV & SigLIP (SIGNED-E/O) & $0.5417$ / $0.5704$ & $0.5408$ / $0.5669$ & $0.5400$ / $0.5581$ & $0.4895$ / $0.4729$ \\
+Winoground & 5-fold in-domain CV & SigLIP (SIGNED-E/O) & $0.4860$ / $0.4610$ & $0.4818$ / $0.4402$ & $0.4688$ / $0.4305$ & $0.5003$ / $0.4945$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+By contrast, collapsing the odd vector to a scalar Euclidean norm $\|h_-\|_2$ fails as a standalone detector across every protocol and dataset. Under primary confirmation, scalar odd-norm AUROC averages $0.5207\pm 0.0153$ (matching development $0.5242$). As shown in Figure~\ref{fig:mechanism}(b), the image-centered positive fraction $P(d_i>0)$ averages only $0.5209\pm 0.0181$ across seeds ($0.5149$, $0.5160$, $0.5407$, $0.4961$, $0.5366$; mean paired norm difference $5.90\times 10^{-4}$, with seed 31415 crossing parity). Under cross-backbone transfer, scalar $\|h_-\|_2$ stays near or below chance on CLASH ($0.5197$ and $0.5173$ for ABS-E/O; $0.4751$ and $0.4715$ for SIGNED-E/O). Chance-level behavior persists on ARO VG-Relation ($0.4895$--$0.5002$), ARO VG-Attribution ($0.4928$--$0.5024$), and Winoground ($0.4979$--$0.5004$). Numerical checks on $256$ confirmation rows verify $0.0$ maximum swap residual for $h_+$, $h_-$, and $|h_-|$. These results confirm a clear mechanistic pattern aligned with Proposition~\ref{prop:overinv} and Equation~\eqref{eq:oddbound}. Signed odd coordinates carry strong distributed class signal for multivariate heads and linear probes, whereas $|h_-|$ drops $2^{k-1}$-orbit orientation and scalar $\|h_-\|_2$ erases directionality.
+
+\subsection{RQ3: Parameter--AUROC Pareto Landscape and Head-Level Compute Profile}\label{sec:rq3}
+As summarized in Figure~\ref{fig:resource} and Table~\ref{tab:efficiency}, resource efficiency is evaluated across capacity sweeps and accelerator head-only profiling sessions. Relative to MUTAN-r5 ($591{,}041$ parameters for $d_0=512$; $689{,}345$ for $d_0=768$), ABS-E/O ($339{,}137$ and $437{,}441$ parameters) cuts trainable fusion-head parameters by $42.62\%$ ($d_0=512$) and $36.54\%$ ($d_0=768$). ABS-E/O also lowers analytical batch-1 FLOPs by $27.08\%$ ($860{,}416$ versus $1{,}179{,}904$) and $23.21\%$ ($1{,}057{,}024$ versus $1{,}376{,}512$). Nevertheless, Figure~\ref{fig:resource}(a) refutes any claim of parameter--AUROC Pareto dominance. MUTAN-r1 uses fewer parameters ($296{,}129$ for ViT-B/32; $394{,}433$ for SigLIP) while matching or beating ABS-E/O on CLASH confirmation across all cohorts. Confirmed AUROC values are $0.8119$ versus $0.8102$ in primary confirmation, $0.8192$ versus $0.8192$ on transfer-protocol ViT-B/32, and $0.8369$ versus $0.8348$ on SigLIP.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig5.pdf}
+\caption{Parameter--AUROC Pareto landscape and RTX A2000 CUDA batch-256 head latency profile. Panel~(a) compares five-seed ViT-B/32 family capacity sweeps (MUTAN, MFB, BLOCK, MCB) and ten-seed confirmation against five-seed SigLIP-B/16 MUTAN and ABS-E/O points, showing that MUTAN-r1 ($296.1\mathrm{k}$ on ViT-B/32; $394.4\mathrm{k}$ on SigLIP) sits above and to the left of ABS-E/O ($339.1\mathrm{k}$ and $437.4\mathrm{k}$) on both backbones. Panel~(b) reports measured RTX A2000 batch-256 median head latency across $d_0=512$ and $d_0=768$, confirming that single-call factorized heads run $1.8$--$2.4\times$ faster than two-call shared-operator variants.}
+\label{fig:resource}
+\end{figure*}
+
+\begin{table*}[ht!]
+\caption{Head-Only Parameter, Analytical Batch-1 FLOP, and CUDA Batch-256 Timing Profiles Across Development, Confirmation, and RTX A2000 Cross-Backbone Sessions (Backbone Encoders Excluded)}
+\label{tab:efficiency}
+\centering\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Model & Params ($d_0=512/768$) & FLOPs ($d_0=512$) & Dev. b256 Med. & Conf. b256 Med. & $d_0=512$ Med./p95 & $d_0=768$ Med./p95 \\
+\midrule
+MUTAN-r1 & 296,129 / 394,433 & 590,080 & --- & --- & 0.5115 / 1.2577 & 0.5847 / 1.2216 \\
+MUTAN-r5 & 591,041 / 689,345 & 1,179,904 & 7.393 & 1.405 & 0.5174 / 1.2189 & 0.5464 / 0.7797 \\
+MFB-f2 & 369,665 / 467,969 & 737,536 & 12.614 & --- & 0.5372 / 1.1738 & 0.5355 / 1.9449 \\
+BLOCK-r1 & 305,345 / 403,649 & 608,512 & 6.662 & --- & 0.7555 / 1.6737 & 0.7593 / 1.9330 \\
+SIGNED-E/O & 339,137 / 437,441 & 860,416 & --- & --- & 0.9790 / 2.5217 & 1.3161 / 3.0738 \\
+ABS-E/O (SD-HBF) & 339,137 / 437,441 & 860,416 & 11.030 & 1.529 & 1.0897 / 2.8332 & 1.3496 / 3.9408 \\
+RAW-BIDIR & 339,137 / 437,441 & 860,416 & --- & 1.806 & 1.2142 / 3.3902 & 1.5270 / 3.6818 \\
+ORBIT-AVG & 339,137 / 437,441 & 958,976 & --- & --- & 1.3426 / 2.2186 & 1.7541 / 4.5949 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Measured batch-256 latency likewise shows why parameter compactness relative to rank-5 MUTAN does not yield wall-clock speedups. ABS-E/O invokes the shared Hirota bilinear operator twice per forward pass ($B_\alpha(v,t)$ and $B_\alpha(t,v)$), and ORBIT-AVG also invokes the binary head twice. Median CUDA batch-256 latency on the RTX A2000 reaches $1.0897\text{ ms}$ ($d_0=512$) and $1.3496\text{ ms}$ ($d_0=768$) for ABS-E/O, and $1.3426\text{ ms}$ and $1.7541\text{ ms}$ for ORBIT-AVG. Those two-call heads run $1.8$--$2.4\times$ slower than single-call MUTAN-r1 ($0.5115\text{ ms}$ and $0.5847\text{ ms}$), MUTAN-r5 ($0.5174\text{ ms}$ and $0.5464\text{ ms}$), and MFB-f2 ($0.5372\text{ ms}$ and $0.5355\text{ ms}$). Earlier profiling showed the same trend in development ($11.030\text{ ms}$ versus $7.393\text{ ms}$) and confirmation ($1.529\text{ ms}$ versus $1.405\text{ ms}$). Profiler FLOPs in the development session ($869{,}969$ versus $1{,}188{,}047$) included minor normalization operations, whereas the cross-backbone session reports analytical multiply-add counts ($860{,}416$ versus $1{,}179{,}904$).
+
+\subsection{RQ4: External Transfer Boundaries Across SugarCrepe, ARO, and Winoground}\label{sec:rq4}
+To evaluate zero-shot transfer to external compositional shifts without target-set adaptation, Figure~\ref{fig:sugar} and Table~\ref{tab:sugar} report the standalone development-protocol benchmarks. Those runs cover SugarCrepe ($7{,}511$ pairs over $1{,}560$ COCO val2017 images), the ranking-alignment control, and the $\alpha$-ablation. Cross-backbone zero-shot transfer results in Table~\ref{tab:transfer_ext} and Figure~\ref{fig:transfer} cover ARO VG-Relation ($23{,}937$ pairs), ARO VG-Attribution ($28{,}748$ pairs), and Winoground ($400$ quads).
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig6.pdf}
+\caption{Secondary external transfer boundary on SugarCrepe and development-protocol $\alpha$-ablation. Panel~(a) reports five-seed zero-shot SugarCrepe pairwise accuracy ($7{,}511$ examples across $1{,}560$ COCO val2017 images) for BCE-only heads and ranking-auxiliary variants, showing that learned CLASH heads remain below zero-shot CLIP cosine ($0.8121$) and that ranking supervision reduces transfer accuracy across MUTAN, BLOCK, and SD-HBF (one-sided sign test $p=0.96875$). Panel~(b) summarizes the three-seed development $\alpha$-ablation that selected $\alpha=0.25$ (H+0.25B validation AUROC $0.7938$) prior to group-disjoint confirmation.}
+\label{fig:sugar}
+\end{figure*}
+
+\begin{table*}[ht!]
+\caption{Development-Protocol External Boundary on SugarCrepe (7,511 Pairs, Zero-Shot Transfer) and Ranking-Alignment Control}
+\label{tab:sugar}
+\centering\scriptsize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & BCE Pair Acc. (5 seeds) & BCE Binary AUC & Ranked Pair Acc. & $\Delta$ (Ranked $-$ BCE) \\
+\midrule
+Zero-shot CLIP cosine & $0.812142$ & $0.655185$ & --- & --- \\
+MUTAN ($\lambda=0.25, m=0.2$) & $0.686380\pm 0.006406$ & $0.611563$ & $0.673306$ & $-0.013074$ \\
+BLOCK ($\lambda=0.25, m=0.2$) & $0.686273\pm 0.005581$ & $0.609451$ & $0.668433$ & $-0.017840$ \\
+SD-HBF / ABS-E/O ($\lambda=0.1, m=0.1$) & $0.665264\pm 0.005507$ & $0.601750$ & $0.654054$ & $-0.011210$ \\
+MFB & $0.647584\pm 0.002597$ & $0.593450$ & --- & --- \\
+MCB & $0.645560\pm 0.005243$ & $0.593540$ & --- & --- \\
+CLASH text-only control & $0.549594$ & $0.532930$ & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+On SugarCrepe, zero-shot CLIP cosine similarity reaches $0.812142$ pairwise accuracy ($0.6552$ binary AUROC), whereas all learned CLASH heads drop sharply. MUTAN achieves $0.686380\pm 0.006406$, BLOCK achieves $0.686273\pm 0.005581$, and SD-HBF (ABS-E/O) reaches $0.665264\pm 0.005507$. Those three models stay ahead of MFB ($0.647584\pm 0.002597$), MCB ($0.645560\pm 0.005243$), and the CLASH-trained text-only sanity control ($0.549594$). Adding a CLASH-validated pairwise ranking loss lowered SugarCrepe pair accuracy across every tested architecture. MUTAN fell by $-0.013074$, BLOCK fell by $-0.017840$, and SD-HBF fell by $-0.011210$ (improving in only $1/5$ seeds, one-sided sign-test $p=0.96875$). Panel~(b) of Figure~\ref{fig:sugar} reports the three-seed development $\alpha$-ablation: H+0.25B reached the highest validation AUROC ($0.793781\pm 0.001817$; development test $0.786706\pm 0.002976$). That setting beat learned H+$\alpha$B ($0.792858$), H+0.50B ($0.791626$), H-only ($0.789119$), H+B ($0.784886$), and B-only ($0.777187$), justifying fixing $\alpha=0.25$ before primary confirmation.
+
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.98\textwidth]{fig7.pdf}
+\caption{Cross-backbone zero-shot compositional transfer (ARO and Winoground) and direct confirmation of Proposition~\ref{prop:overinv}. Panel~(a) compares zero-shot cosine against CLASH-trained bilinear heads across ARO VG-Relation ($23{,}937$ pairs), ARO VG-Attribution ($28{,}748$ pairs), and Winoground ($400$ quads; open markers indicate ViT-B/32 and filled markers indicate SigLIP-B/16), showing bilinear gains over cosine on SigLIP VG-Attribution ($0.6199$ versus $0.5559$) and VG-Relation alongside clear negative transfer on Winoground Group Score ($0.03$--$0.04$ versus $0.0750$ and $0.1025$). Panel~(b) isolates the paired gain of signed $h_-$ over absolute $|h_-|$ across single-branch CLASH heads ($+0.0224$ and $+0.0139$) and post-training linear probes ($+0.1807$ and $+0.1782$ on SIGNED-E/O CLASH, $+0.0627$ and $+0.0756$ on ABS-E/O CLASH, and $+0.0404$ and $+0.0378$ on ARO VG-Attribution CV).}
+\label{fig:transfer}
+\end{figure*}
+
+\begin{table*}[ht!]
+\caption{Cross-Backbone Zero-Shot Transfer on ARO VG-Relation ($23{,}937$ Pairs), ARO VG-Attribution ($28{,}748$ Pairs), and Winoground ($400$ Quads)}
+\label{tab:transfer_ext}
+\centering\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Backbone & Model & VG-Rel Pair Acc. & VG-Att Pair Acc. & Wino Text & Wino Image & Wino Group & Wino Pair Acc. \\
+\midrule
+\multirow{8}{*}{ViT-B/32}
+ & COSINE\_ZS & $0.5011$ & $0.5874$ & $0.3500$ & $0.1100$ & $0.0750$ & $0.6238$ \\
+ & MUTAN-r5 & $0.5286\pm 0.0058$ & $0.5834\pm 0.0099$ & $0.1605$ & $0.0790$ & $0.0400$ & $0.5207$ \\
+ & MUTAN-r1 & $0.5256\pm 0.0061$ & $0.5817\pm 0.0093$ & $0.1635$ & $0.0745$ & $0.0405$ & $0.5170$ \\
+ & ABS-E/O & $0.5271\pm 0.0035$ & $0.5790\pm 0.0056$ & $0.1820$ & $0.0655$ & $0.0350$ & $0.5305$ \\
+ & ORBIT-AVG & $0.5252\pm 0.0009$ & $0.5809\pm 0.0037$ & $0.1900$ & $0.0685$ & $0.0415$ & $0.5393$ \\
+ & SIGNED-E/O & $0.5282\pm 0.0038$ & $0.5843\pm 0.0061$ & $0.1680$ & $0.0720$ & $0.0345$ & $0.5222$ \\
+ & RAW-BIDIR & $0.5281\pm 0.0051$ & $0.5835\pm 0.0109$ & $0.1755$ & $0.0715$ & $0.0390$ & $0.5245$ \\
+ & ODD-SIGNED / ODD-ABS & $0.5192$ / $0.5249$ & $0.5665$ / $0.5642$ & $0.1675$ / $0.1500$ & $0.0680$ / $0.0835$ & $0.0345$ / $0.0340$ & $0.5232$ / $0.5100$ \\
+\midrule
+\multirow{8}{*}{SigLIP-B/16}
+ & COSINE\_ZS & $0.4659$ & $0.5559$ & $0.3300$ & $0.1275$ & $0.1025$ & $0.6175$ \\
+ & MUTAN-r5 & $0.5150\pm 0.0081$ & $0.6138\pm 0.0056$ & $0.1580$ & $0.0740$ & $0.0315$ & $0.5197$ \\
+ & MUTAN-r1 & $0.5174\pm 0.0086$ & $0.6131\pm 0.0085$ & $0.1515$ & $0.0760$ & $0.0320$ & $0.5217$ \\
+ & ABS-E/O & $0.5137\pm 0.0011$ & $0.6199\pm 0.0067$ & $0.1640$ & $0.0775$ & $0.0395$ & $0.5225$ \\
+ & ORBIT-AVG & $0.5169\pm 0.0028$ & $0.6196\pm 0.0057$ & $0.1535$ & $0.0755$ & $0.0370$ & $0.5212$ \\
+ & SIGNED-E/O & $0.5124\pm 0.0079$ & $0.6148\pm 0.0024$ & $0.1695$ & $0.0735$ & $0.0300$ & $0.5305$ \\
+ & RAW-BIDIR & $0.5109\pm 0.0055$ & $0.6138\pm 0.0067$ & $0.1535$ & $0.0685$ & $0.0290$ & $0.5170$ \\
+ & ODD-SIGNED / ODD-ABS & $0.5020$ / $0.5116$ & $0.6033$ / $0.5948$ & $0.1515$ / $0.1270$ & $0.0695$ / $0.0820$ & $0.0310$ / $0.0295$ & $0.5188$ / $0.5062$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Cross-backbone transfer exposes a sharp divergence across compositional tasks (Table~\ref{tab:transfer_ext} and Figure~\ref{fig:transfer}(a)). On ARO Visual Genome Relation and Attribution, zero-shot cosine shows near-chance order bias ($0.5011$ and $0.4659$ on VG-Relation; $0.5559$ on SigLIP VG-Attribution). By contrast, CLASH-trained bilinear heads deliver consistent zero-shot gains: on SigLIP VG-Attribution, ABS-E/O reaches $0.6199\pm 0.0067$ and ORBIT-AVG reaches $0.6196\pm 0.0057$ ($+0.064$ above cosine, ahead of MUTAN-r5 at $0.6138$). On VG-Relation, bilinear heads reach $0.5271$--$0.5286$ on ViT-B/32 and $0.5137$--$0.5174$ on SigLIP. On ViT-B/32 VG-Attribution, however, bilinear heads ($0.5790$--$0.5843$) stay slightly below zero-shot cosine ($0.5874$). On Winoground, ranking two captions across two images requires symmetric cross-image calibration, and all CLASH-trained heads suffer pronounced negative transfer across five seeds. Group Score drops from $0.0750$ (ViT-B/32 cosine) and $0.1025$ (SigLIP cosine) to $0.0335$--$0.0470$ (five-seed SD $0.0045$--$0.0129$, e.g., $0.0415\pm 0.0099$ for ORBIT-AVG) on ViT-B/32. On SigLIP, Group Score drops to $0.0275$--$0.0395$ (five-seed SD $0.0048$--$0.0130$, e.g., $0.0395\pm 0.0076$ for ABS-E/O). Text Score likewise drops from $0.3500$ and $0.3300$ to $0.1270$--$0.1900$ (SD $0.0056$--$0.0327$). Within-domain ARO VG-Attribution probes (Table~\ref{tab:transfer_probes}) confirm that signed $h_-$ retains more attribute-swap signal than $|h_-|$ ($0.6568$ versus $0.6164$ pair accuracy on ViT-B/32; $0.6808$ versus $0.6430$ on SigLIP). Conversely, Winoground 5-fold CV probes fail on all channels ($0.47$--$0.49$ AUROC), showing that fixed pooled embeddings themselves bottleneck Winoground image--caption discrimination.
+
+\section{Discussion, Scope, and Validity Boundaries}\label{sec:discussion}
+
+\subsection{Why Exchange Symmetry Yields Interpretability Rather Than Accuracy Gains}\label{sec:interp}
+Taken together, the formal propositions and multi-protocol experiments resolve a counterintuitive empirical pattern: exact algebraic exchange structure yields sharp diagnostic insight without improving end-task classification accuracy. Proposition~\ref{prop:invertible} guarantees that $(\hp,\hm)$ retains every bit of information in $(\B(v,t),\B(t,v))$ before branchwise normalization, so parity between SIGNED-E/O and RAW-BIDIR reflects optimization equivalence across both ViT-B/32 and SigLIP. When coordinatewise $|\hm|$ is applied in ABS-E/O, Proposition~\ref{prop:overinv} predicts a $2^k$-pattern collapse across $2^{k-1}$ distinct $\mathbb{Z}_2$ orbits. Cross-backbone ablations verify that this collapse is substantial whenever the odd branch acts alone or is probed linearly. ODD-SIGNED-ONLY beats ODD-ONLY by $+0.0224$ (ViT-B/32) and $+0.0139$ (SigLIP), and signed $h_-$ probes beat $|h_-|$ probes by $+0.1807$ and $+0.1782$ AUROC.
+
+Why, then, do full-width ABS-E/O, ORBIT-AVG, and SIGNED-E/O tie on CLASH confirmation? With a nonlinear 128-unit GELU head and modality-specific projections over pooled ViT-B/32 or SigLIP embeddings, the symmetric part $(A_k+A_k^{\top})/2$ already saturates the contradiction signal in pooled embeddings. Indeed, PLUS-ONLY alone reaches $0.8110$ in primary confirmation, plus $0.8181$ and $0.8341$ under cross-backbone transfer. As a result, the signed odd channel becomes largely redundant when combined with $h_+$, even though $h_-$ independently encodes comparable contradiction information ($0.8158$ and $0.8311$ for ODD-SIGNED-ONLY). Simultaneously, scalar odd norm $\|h_-\|_2$ fails ($0.4715$--$0.5242$ AUROC) across all datasets and backbones because Equation~\eqref{eq:oddbound} bounds odd magnitude by learned skew geometry rather than semantic conflict strength.
+
+Finally, external transfer evaluations separate fine-grained attribute/relation sensitivity from full compositional reasoning. On ARO VG-Attribution and VG-Relation, CLASH-trained bilinear heads overcome zero-shot cosine bag-of-words bias on SigLIP ($0.6199$ versus $0.5559$ on VG-Attribution; $0.5174$ versus $0.4659$ on VG-Relation). On SugarCrepe ($0.6653$ versus $0.8121$ cosine) and Winoground Group Score ($0.03$--$0.04$ versus $0.0750$ and $0.1025$ cosine), however, compact binary contradiction heads trained on fixed pooled embeddings learn task-specific boundaries. Those decision boundaries lose zero-shot contrastive ranking across image--caption pairs.
+
+\subsection{Scope, Assumptions, and Validity Boundaries}\label{sec:boundaries}
+All conclusions of this study are bounded by six explicit methodological constraints consolidated in Table~\ref{tab:boundaries}. First, regarding the post-projection exchange domain, exchange $\tau(v,t)=(t,v)$ acts strictly on normalized $192$-dimensional projections rather than swapping raw image and caption encoders. Conclusions therefore concern operator argument symmetry rather than semantic modality interchangeability. Second, on fixed pooled backbones, all experiments use fixed-weight OpenCLIP ViT-B/32 ($d_0=512$) and ViT-B-16-SigLIP ($d_0=768$) pooled embeddings. End-to-end backbone fine-tuning or token-level cross-attention could change both symmetric/skew matrix geometry and Winoground transfer. Third, regarding protocol separation, ten-seed confirmation and five-seed cross-backbone transfer share the exact COCO-image-ID-disjoint CLASH split ($12{,}667/2{,}715/2{,}715$). SugarCrepe ($7{,}511$ pairs), ranking alignment, and $\alpha$-selection belong to the preliminary development split and are never pooled with confirmation or transfer target quantities. Fourth, under head-only resource accounting, reported parameter counts, analytical batch-1 FLOPs, and CUDA batch-256 head timings exclude shared backbone inference, host--device transfers, and deployment serving overheads. Fifth, on associational probes, logistic probes on fixed $h_+$, $h_-$, and $|h_-|$ establish linear recoverability of class labels rather than causal feature necessity inside the nonlinear 128-unit GELU head. Sixth, the measured comparisons rule out benchmark AUROC superiority over MUTAN, Pareto dominance over MUTAN-r1, wall-clock latency advantage over single-call heads, and universal robustness on Winoground or SugarCrepe.
+
+\begin{table*}[ht!]
+\caption{Consolidated Protocol Specifications and Validity Boundaries: Established Scope Versus Excluded Extrapolations}
+\label{tab:boundaries}
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{@{}P{0.19\textwidth}P{0.39\textwidth}Y@{}}
+\toprule
+Object / Evidence Domain & Established Within Evaluated Protocol & Excluded Extrapolation \\
+\midrule
+Exchange identities (Propositions~\ref{prop:invertible}--\ref{prop:orbit}) & Exact $\mathbb{Z}_2$ invertibility, linear exclusion ($b=0$), $2^k$ collapse, and $0.0$ numerical swap error on 256 rows & Semantic modality equivalence or automatic accuracy gain from symmetry \\
+CLASH confirmation (ViT-B/32, SigLIP) & $12{,}667 / 2{,}715 / 2{,}715$ COCO-ID-disjoint images; ViT-B/32 (10s/5s) and SigLIP (5s); MUTAN-r5 leads ($0.8179$/$0.8242$/$0.8400$) & Benchmark SOTA or accuracy gain from absolute invariantization \\
+Signed vs. absolute odd channel & ODD-SIGNED-ONLY beats ODD-ONLY ($+0.0224$ ViT-B/32, $+0.0139$ SigLIP); $h_-$ probe beats $|h_-|$ ($0.8045$/$0.8221$ vs. $0.6238$/$0.6439$) & Treating $\|h_-\|_2$ ($0.47$--$0.52$ AUROC) as monotonic contradiction severity \\
+SugarCrepe transfer boundary & $7{,}511$ pairs ($1{,}560$ val2017 imgs); SD-HBF $0.6653 < \text{CLIP } 0.8121$; ranking control hurts ($p=0.96875$) & Compositional generalization advantage or ranking-loss rescue \\
+ARO \& Winoground transfer & Bilinear heads gain on SigLIP VG-Att ($0.6199$ vs. $0.5559$) and VG-Rel; negative transfer on Winoground Group ($0.03$--$0.04 < 0.1025$) & Universal zero-shot compositional transfer from CLASH training \\
+Head resource footprint & $-36.5\%$ to $-42.6\%$ params vs. MUTAN-r5; MUTAN-r1 dominates Pareto on both backbones; 2-call heads $1.8$--$2.4\times$ slower & End-to-end deployment speedup or Pareto dominance \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Conclusion}\label{sec:conclusion}
+
+Exchange decomposition of a shared Hirota-inspired bilinear vision--language layer yields an exact algebraic coordinate system linking ordered modality interactions to symmetric and skew-symmetric effective bilinear matrices. Formal analysis establishes invertibility prior to normalization, linear-head exclusion of signed odd coordinates, $2^k$-pattern quotient collapse under coordinatewise absolute value, and exact deterministic prediction invariance via two-point orbit averaging. Across ten-seed ViT-B/32 confirmation and five-seed cross-backbone ViT-B/32 plus SigLIP-B/16 confirmation on a leakage-resistant, COCO-image-ID-disjoint CLASH benchmark, coordinatewise absolute invariantization matches raw bidirectional fusion and orbit averaging while trailing MUTAN rank~5. MUTAN rank~1 also dominates on the parameter--AUROC Pareto frontier and runs $1.8$--$2.4\times$ faster in CUDA batch-256 profiling. Single-branch ablations and cross-backbone linear probes directly verify the predicted $2^{k-1}$-orbit sign loss. Retaining odd signs lifts single-branch odd CLASH AUROC by $+0.0224$ (ViT-B/32) and $+0.0139$ (SigLIP) and raises linear-probe AUROC from $0.6238$--$0.6439$ to $0.8045$--$0.8221$, whereas scalar odd norm stays near chance. External zero-shot evaluations expose clear transfer boundaries: bilinear heads beat zero-shot cosine on ARO Visual Genome Relation and SigLIP Attribution ($0.6199$ versus $0.5559$). By contrast, SugarCrepe transfer stays bounded and Winoground Group Score shows negative transfer ($0.03$--$0.04$ versus $0.0750$ and $0.1025$). Together, these findings separate exact algebraic symmetry from predictive utility and establish a falsifiable structural baseline for symmetry-aware multimodal fusion.
+
+\section*{Data and Code Availability}
+Evaluated on publicly released CLASH~\cite{popordanoska2026clash}, MS COCO~\cite{lin2014coco}, SugarCrepe~\cite{hsieh2023sugarcrepe}, ARO~\cite{yuksekgonul2023aro}, and Winoground~\cite{thrush2022winoground} benchmarks with fixed-weight OpenCLIP ViT-B/32~\cite{radford2021clip} and SigLIP~\cite{zhai2023siglip} embeddings. Supporting data and code for this study are publicly available at \url{https://github.com/Thien-y1502/sd-hbf-bilinear-vl-artifact}.
+
+\section*{Declarations}
+Competing interests: The authors confirm no competing interests. Funding: Not applicable. Ethics and consent: Not applicable. Acknowledgments: The authors thank the anonymous reviewers for constructive advice and helpful discussions.
+
+\begin{thebibliography}{99}
+
+\bibitem{popordanoska2026clash} T. Popordanoska, J. Li, and M. B. Blaschko, ``Clash: a Benchmark for Cross-Modal Contradiction Detection,'' 2026 IEEE/CVF Conference on Computer Vision and Pattern Recognition- FINDINGS Track (CVPRF), pp. 6054--6064, 2026, doi: 10.1109/cvprf71909.2026.00581.
+
+\bibitem{lin2014coco} T.-Y. Lin, M. Maire, S. Belongie, J. Hays, P. Perona, D. Ramanan, P. Doll\'{a}r, and C. L. Zitnick, ``Microsoft COCO: Common Objects in Context,'' Computer Vision--ECCV 2014 (LNCS 8693), pp. 740--755, 2014, doi: 10.1007/978-3-319-10602-1\_48.
+
+\bibitem{zhang2024vlmsurvey} J. Zhang, J. Huang, S. Jin, and S. Lu, ``Vision-Language Models for Vision Tasks: A Survey,'' IEEE Transactions on Pattern Analysis and Machine Intelligence, vol. 46, no. 8, pp. 5625--5644, 2024, doi: 10.1109/tpami.2024.3369699.
+
+\bibitem{li2026compovis} T. Li, G. Sun, X. Zheng, Q. Jiang, W. Xia, X. Tan, H. Gao, H. Wang, and R. Liang, ``CompoVis: Is Cross-Modal Semantic Alignment of CLIP Optimal? A Visual Analysis Attempt,'' IEEE Transactions on Multimedia, vol. 28, pp. 3471--3486, 2026, doi: 10.1109/TMM.2026.3660158.
+
+\bibitem{thrush2022winoground} T. Thrush, R. Jiang, M. Bartolo, A. Singh, A. Williams, D. Kiela, and C. Ross, ``Winoground: Probing Vision and Language Models for Visio-Linguistic Compositionality,'' 2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 5228--5238, 2022, doi: 10.1109/cvpr52688.2022.00517.
+
+\bibitem{yuksekgonul2023aro} M. Yuksekgonul, F. Bianchi, P. Kalluri, D. Jurafsky, and J. Zou, ``When and why vision-language models behave like bags-of-words, and what to do about it?,'' in Proc. Int. Conf. Learning Representations (ICLR), 2023.
+
+\bibitem{hsieh2023sugarcrepe} C.-Y. Hsieh, J. Zhang, Z. Ma, A. Kembhavi, and R. Krishna, ``SugarCrepe: Fixing Hackable Benchmarks for Vision-Language Compositionality,'' Advances in Neural Information Processing Systems 36, pp. 31096--31116, 2023, doi: 10.52202/075280-1355.
+
+\bibitem{lin2015bilinear} T.-Y. Lin, A. RoyChowdhury, and S. Maji, ``Bilinear CNN Models for Fine-Grained Visual Recognition,'' 2015 IEEE International Conference on Computer Vision (ICCV), pp. 1449--1457, 2015, doi: 10.1109/ICCV.2015.170.
+
+\bibitem{fukui2016mcb} A. Fukui, D. H. Park, D. Yang, A. Rohrbach, T. Darrell, and M. Rohrbach, ``Multimodal Compact Bilinear Pooling for Visual Question Answering and Visual Grounding,'' Proceedings of the 2016 Conference on Empirical Methods in Natural Language Processing, pp. 457--468, 2016, doi: 10.18653/v1/D16-1044.
+
+\bibitem{yu2017mfb} Z. Yu, J. Yu, J. Fan, and D. Tao, ``Multi-modal Factorized Bilinear Pooling with Co-attention Learning for Visual Question Answering,'' 2017 IEEE International Conference on Computer Vision (ICCV), pp. 1839--1848, 2017, doi: 10.1109/ICCV.2017.202.
+
+\bibitem{benyounes2017mutan} H. Ben-younes, R. Cadene, M. Cord, and N. Thome, ``MUTAN: Multimodal Tucker Fusion for Visual Question Answering,'' 2017 IEEE International Conference on Computer Vision (ICCV), pp. 2631--2639, 2017, doi: 10.1109/ICCV.2017.285.
+
+\bibitem{benyounes2019block} H. Ben-younes, R. Cadene, N. Thome, and M. Cord, ``BLOCK: Bilinear Superdiagonal Fusion for Visual Question Answering and Visual Relationship Detection,'' Proceedings of the AAAI Conference on Artificial Intelligence, vol. 33, no. 01, pp. 8102--8109, 2019, doi: 10.1609/aaai.v33i01.33018102.
+
+\bibitem{gnecco2018symmetry} G. Gnecco, ``Symmetric and antisymmetric properties of solutions to kernel-based machine learning problems,'' Neurocomputing, vol. 306, pp. 141--159, 2018, doi: 10.1016/j.neucom.2018.04.016.
+
+\bibitem{atarashi2017pairwise} K. Atarashi, S. Oyama, M. Kurihara, and K. Furudo, ``A Deep Neural Network for Pairwise Classification: Enabling Feature Conjunctions and Ensuring Symmetry,'' Advances in Knowledge Discovery and Data Mining (LNCS 10234), pp. 83--95, 2017, doi: 10.1007/978-3-319-57454-7\_7.
+
+\bibitem{abrahamsen2023antisym} N. Abrahamsen and L. Lin, ``Efficient Anti-Symmetrization of a Neural Network Layer by Taming the Sign Problem,'' Journal of Machine Learning, vol. 2, no. 3, pp. 211--240, 2023, doi: 10.4208/jml.230703.
+
+\bibitem{mai2023global} S. Mai, Y. Zeng, and H. Hu, ``Learning from the global view: Supervised contrastive learning of multimodal representation,'' Information Fusion, vol. 100, pp. 101920, 2023, doi: 10.1016/j.inffus.2023.101920.
+
+\bibitem{lian2026scad} M. Lian, Y. Li, and T. Li, ``Breaking the Sign Symmetry of Attention: A Conflict-Aware Vision--Language Fusion Framework for Privacy-Sensitive Information Detection,'' Symmetry, vol. 18, no. 8, pp. 1352, 2026, doi: 10.3390/sym18081352.
+
+\bibitem{tuan2026hirota} N. M. Tuan, Q.-S. Nguyen, and N. van Mui, ``A Construction of Hirota Bilinear Neural Network Layer for Deep Learning-Based Classification of Wireless Communication Signals,'' IEEE Open Journal of the Communications Society, vol. 7, pp. 9034--9050, 2026, doi: 10.1109/OJCOMS.2026.3718378.
+
+\bibitem{radford2021clip} A. Radford, J. W. Kim, C. Hallacy, A. Ramesh, G. Goh, S. Agarwal, G. Sastry, A. Askell, P. Mishkin, J. Clark, G. Krueger, and I. Sutskever, ``Learning transferable visual models from natural language supervision,'' in Proc. 38th Int. Conf. Machine Learning (ICML), PMLR vol. 139, pp. 8748--8763, 2021.
+
+\bibitem{zhai2023siglip} X. Zhai, B. Mustafa, A. Kolesnikov, and L. Beyer, ``Sigmoid Loss for Language Image Pre-Training,'' 2023 IEEE/CVF International Conference on Computer Vision (ICCV), pp. 11975--11986, 2023, doi: 10.1109/ICCV51070.2023.01100.
+
+\bibitem{kong2017lowrank} S. Kong and C. Fowlkes, ``Low-Rank Bilinear Pooling for Fine-Grained Classification,'' 2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR), pp. 7025--7034, 2017, doi: 10.1109/cvpr.2017.743.
+
+\bibitem{zadeh2017tfn} A. Zadeh, M. Chen, S. Poria, E. Cambria, and L.-P. Morency, ``Tensor Fusion Network for Multimodal Sentiment Analysis,'' Proceedings of the 2017 Conference on Empirical Methods in Natural Language Processing, pp. 1103--1114, 2017, doi: 10.18653/v1/d17-1115.
+
+\bibitem{liu2018lmf} Z. Liu, Y. Shen, V. B. Lakshminarasimhan, P. P. Liang, A. Bagher Zadeh, and L.-P. Morency, ``Efficient Low-rank Multimodal Fusion With Modality-Specific Factors,'' Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pp. 2247--2256, 2018, doi: 10.18653/v1/p18-1209.
+
+\bibitem{zhao2025rhbd} H. Zhao, Z. Li, S. Wang, Z. Zhang, and K. Li, ``Robust Hashing With Bilinear Drift for Image-Text Retrieval,'' IEEE Transactions on Circuits and Systems for Video Technology, vol. 35, no. 8, pp. 7642--7654, 2025, doi: 10.1109/TCSVT.2025.3545643.
+
+\bibitem{tuan2026sentiment} N. M. Tuan and P. Meesad, ``A Deployed Bilinear Neural Network Definition in Sentiment Prediction,'' Advances in Natural Language Processing and Information Retrieval (LNNS 1904), pp. 338--348, 2026, doi: 10.1007/978-3-032-20897-2\_25.
+
+\bibitem{diwan2022winoground} A. Diwan, L. Berry, E. Choi, D. Harwath, and K. Mahowald, ``Why is Winoground Hard? Investigating Failures in Visuolinguistic Compositionality,'' Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing, pp. 2236--2250, 2022, doi: 10.18653/v1/2022.emnlp-main.143.
+
+\bibitem{ma2023crepe} Z. Ma, J. Hong, M. O. Gul, M. Gandhi, I. Gao, and R. Krishna, ``CREPE: Can Vision-Language Foundation Models Reason Compositionally?,'' 2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 10910--10921, 2023, doi: 10.1109/cvpr52729.2023.01050.
+
+\bibitem{zheng2024iterated} C. Zheng, J. Zhang, A. Kembhavi, and R. Krishna, ``Iterated Learning Improves Compositionality in Large Vision-Language Models,'' 2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 13785--13795, 2024, doi: 10.1109/cvpr52733.2024.01308.
+
+\bibitem{luo2021newsclippings} G. Luo, T. Darrell, and A. Rohrbach, ``NewsCLIPpings: Automatic Generation of Out-of-Context Multimodal Media,'' Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing, pp. 6801--6817, 2021, doi: 10.18653/v1/2021.emnlp-main.545.
+
+\bibitem{shao2023dgm4} R. Shao, T. Wu, and Z. Liu, ``Detecting and Grounding Multi-Modal Media Manipulation,'' 2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 6904--6913, 2023, doi: 10.1109/cvpr52729.2023.00667.
+
+\bibitem{lei2026alfus} Y. Lei, J. Yang, H. Liang, and T. Li, ``Bridging the gap, not forcing the tie: dual-space alignment and fusion framework for toxic memes detection,'' Information Fusion, vol. 128, pp. 103992, 2026, doi: 10.1016/j.inffus.2025.103992.
+
+\bibitem{li2024bidirectional} Z. Li, L. Zhang, K. Zhang, Y. Zhang, and Z. Mao, ``Improving Image-Text Matching With Bidirectional Consistency of Cross-Modal Alignment,'' IEEE Transactions on Circuits and Systems for Video Technology, vol. 34, no. 7, pp. 6590--6607, 2024, doi: 10.1109/TCSVT.2024.3369656.
+
+\bibitem{fang2025decomposition} Z. Fang, Z. Yuan, Z. Li, J. Chen, K. Kuang, Y.-F. Yao, and F. Wu, ``Cross-Modality Image Interpretation via Concept Decomposition Vector of Visual-Language Models,'' IEEE Transactions on Circuits and Systems for Video Technology, vol. 35, no. 4, pp. 3024--3038, 2025, doi: 10.1109/TCSVT.2024.3403167.
+
+\bibitem{li2024fast} Z. Li, L. Zhang, K. Zhang, Y. Zhang, and Z. Mao, ``Fast, Accurate, and Lightweight Memory-Enhanced Embedding Learning Framework for Image-Text Retrieval,'' IEEE Transactions on Circuits and Systems for Video Technology, vol. 34, no. 7, pp. 6542--6558, 2024, doi: 10.1109/TCSVT.2024.3358411.
+
+\bibitem{li2024probabilistic} W. Li, R. Xiong, and X. Fan, ``Multi-Layer Probabilistic Association Reasoning Network for Image-Text Retrieval,'' IEEE Transactions on Circuits and Systems for Video Technology, vol. 34, no. 10, pp. 9706--9717, 2024, doi: 10.1109/TCSVT.2024.3394551.
+
+\bibitem{wang2025matryoshka} P. Wang, L. Zhang, Z. Mao, N. Lyu, and Y. Zhang, ``Matryoshka Learning With Metric Transfer for Image-Text Matching,'' IEEE Transactions on Circuits and Systems for Video Technology, vol. 35, no. 9, pp. 9502--9516, 2025, doi: 10.1109/TCSVT.2025.3558996.
+
+\bibitem{li2025selhn} Z. Li, C. Guo, X. Wang, Z. Feng, and Z. Du, ``Selectively Hard Negative Mining for Alleviating Gradient Vanishing in Image-Text Matching,'' IEEE Transactions on Circuits and Systems for Video Technology, vol. 35, no. 2, pp. 1921--1935, 2025, doi: 10.1109/TCSVT.2024.3480949.
+
+\bibitem{li2026mica} Y. Li, Z. Feng, T. Wang, C. Wang, and X. Zhou, ``MiCA: Intra-Modal Integration and Cross-Modal Alignment Adapters for Parameter-Efficient Referring Image Segmentation,'' IEEE Transactions on Circuits and Systems for Video Technology, vol. 36, no. 8, pp. 12465--12478, 2026, doi: 10.1109/tcsvt.2026.3681596.
+
+\bibitem{peng2026sda} L. Peng, C. Wan, S. Wang, Y. He, and Y. Gong, ``SDA: Structure-Aware Distribution Alignment for Vision-Language Models,'' IEEE Transactions on Multimedia, vol. 28, pp. 15789--15801, 2026, doi: 10.1109/tmm.2026.3719833.
+
+\bibitem{wang2026vaga} H. Wang, L. Liu, H. Zhang, L. Zhu, X. Chang, and Y. Xu, ``VAGA: Multi-Granular Visual-Augmented Generative Alignment for Image-Text Retrieval,'' IEEE Transactions on Multimedia, pp. 1--11, 2026, doi: 10.1109/tmm.2026.3718638.
+
+\bibitem{wu2025dualstream} D. Wu, H. Li, C. Gu, L. Guo, and H. Liu, ``Dual Stream Relation Learning Network for Image-Text Retrieval,'' IEEE Transactions on Multimedia, vol. 27, pp. 1551--1565, 2025, doi: 10.1109/TMM.2024.3521736.
+
+\bibitem{li2024commonsense} W. Li, S. Yang, Q. Li, X. Li, and A.-A. Liu, ``Commonsense-Guided Semantic and Relational Consistencies for Image-Text Retrieval,'' IEEE Transactions on Multimedia, vol. 26, pp. 1867--1880, 2024, doi: 10.1109/TMM.2023.3289753.
+
+\bibitem{zhang2025ood} H. Zhang, Q. Zhou, H. Xu, J. Su, R. Evans, and K. Gao, ``Multimodal Classification and Out-of-Distribution Detection for Multimodal Intent Understanding,'' IEEE Transactions on Multimedia, vol. 27, pp. 9887--9901, 2025, doi: 10.1109/tmm.2025.3618541.
+
+\bibitem{wang2025cup} Y. Wang, X. Tang, J. Ma, X. Zhang, F. Liu, and L. Jiao, ``Cross-Modal Remote Sensing Image--Text Retrieval via Context and Uncertainty-Aware Prompt,'' IEEE Transactions on Neural Networks and Learning Systems, vol. 36, no. 6, pp. 11384--11398, 2025, doi: 10.1109/TNNLS.2024.3458898.
+
+\bibitem{tuan2023mt} N. M. Tuan, P. Meesad, and H. H. C. Nguyen, ``English--Vietnamese Machine Translation Using Deep Learning for Chatbot Applications,'' SN Computer Science, vol. 5, no. 1, Art. no. 5, 2023, doi: 10.1007/s42979-023-02339-2.
+
+\bibitem{tuan2024sentiment} N. M. Tuan, P. Meesad, D. V. Hieu, N. H. H. Cuong, and M. Maliyaem, ``On Students' Sentiment Prediction Based on Deep Learning: Applied Information Literacy,'' SN Computer Science, vol. 5, no. 7, Art. no. 928, 2024, doi: 10.1007/s42979-024-03281-7.
+
+\bibitem{slotguard26} N. M. Tuan, P. Meesad, B. P. Hung, and M. Maliyaem, ``SLOT-GUARD-LRU: A smoothing-aware page replacement policy for heterogeneous slot-based caches,'' in Proc. 22nd Int. Conf. Comput. Inf. Technol. (IC2IT 2026), Lecture Notes in Networks and Systems, 2026, pp. 88--98, doi: \url{10.1007/978-3-032-28048-0_9}.
+
+\bibitem{fedpuc26} N. M. Tuan and B. P. Hung, ``FedPUC: Support-adaptive perturbed summary communication for model-heterogeneous federated learning,'' in Proc. 2026 10th Int. Conf. on I-SMAC (IoT in Social, Mobile, Analytics and Cloud) (I-SMAC), 2026, pp. 798--803, doi: 10.1109/i-smac70384.2026.11747489.
+
+\bibitem{waveprior26} N. M. Tuan and B. P. Hung, ``Failure boundaries of a rigid wave prior in operator learning: A controlled study of retarded--dispersion attention,'' Mach. Learn. Comput. Sci. Eng., vol. 2, no. 2, Art. no. 65, 2026, doi: 10.1007/s44379-026-00111-w.
+
+\end{thebibliography}
+
+\end{document}
