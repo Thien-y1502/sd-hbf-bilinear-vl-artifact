@@ -68,10 +68,10 @@ def main() -> None:
 
     fig, (ax0, ax1) = plt.subplots(
         1, 2,
-        figsize=(preset["width_2col"], 4.35),
+        figsize=(preset["width_2col"], 3.95),
         gridspec_kw={"width_ratios": [1.15, 1.0]},
     )
-    fig.subplots_adjust(wspace=0.40, top=0.70, bottom=0.14, left=0.10, right=0.985)
+    fig.subplots_adjust(wspace=0.40, top=0.71, bottom=0.14, left=0.10, right=0.985)
 
     styles = {
         "MUTAN (ViT-B/32)": (qk.OI["blue"], "o", "-"),

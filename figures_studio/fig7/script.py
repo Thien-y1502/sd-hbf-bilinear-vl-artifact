@@ -163,13 +163,15 @@ def main() -> None:
     ax1.set_yticks(yb)
     ax1.set_yticklabels(b_labels)
     ax1.invert_yaxis()
-    ax1.set_xlim(0.59, 0.89)
+    ax1.set_xlim(0.59, 0.915)
     ax1.set_xlabel("AUROC (CLASH) / Pair Acc. (ARO VG-Att)")
     ax1.set_title(r"(b) Proposition 3: Signed $h_-$ vs. $|h_-|$")
     qk.style_axes(ax1, grid="")
     ax1.grid(True, axis="x", linestyle=":", linewidth=0.65, alpha=0.45)
     qk.place_panel_top_legend(ax1, ncol=2, fontsize=8.5, pad=6.0, columnspacing=0.80)
 
+    import matplotlib as mpl
+    mpl.rcParams["savefig.bbox"] = "standard"
     qk.export_figure(
         fig,
         OUT_DIR,

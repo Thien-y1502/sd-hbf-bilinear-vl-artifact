@@ -125,9 +125,9 @@ def main() -> None:
     fig, (ax0, ax1) = plt.subplots(
         1, 2,
         figsize=(preset["width_2col"], 4.65),
-        gridspec_kw={"width_ratios": [1.32, 1.0]},
+        gridspec_kw={"width_ratios": [1.28, 1.0]},
     )
-    fig.subplots_adjust(wspace=0.38, top=0.83, bottom=0.14, left=0.175, right=0.985)
+    fig.subplots_adjust(wspace=0.40, top=0.83, bottom=0.14, left=0.20, right=0.980)
 
     cohorts = [
         ("Stage 2 ViT-B/32 (10s)", qk.OI["blue"], "o", -0.22),
@@ -201,9 +201,9 @@ def main() -> None:
     ax1.set_yticks(np.arange(len(c_order)))
     ax1.set_yticklabels(c_order)
     ax1.invert_yaxis()
-    ax1.set_xlim(-0.0125, 0.0068)
+    ax1.set_xlim(-0.0125, 0.0100)
     ax1.set_ylim(4.85, -0.55)
-    ax1.set_xticks([-0.012, -0.008, -0.004, 0.000, 0.004])
+    ax1.set_xticks([-0.012, -0.006, 0.000, 0.006])
     ax1.set_xlabel(r"Paired $\Delta\mathrm{AUROC}$ (ABS-E/O $-$ Comp.)")
     ax1.set_title(r"(b) Paired $95\%$ Bootstrap CIs")
     qk.style_axes(ax1, grid="")
@@ -212,16 +212,18 @@ def main() -> None:
     qk.add_clean_lateral_callout(
         ax1,
         xy=(-0.0049, 4.22),
-        xytext=(0.0005, 4.52),
+        xytext=(0.0004, 4.46),
         text=r"All 3 cohorts $< 0$" + "\n" + r"vs. MUTAN-r5",
         color=qk.OI["orange"],
         side="right",
         shrinkB=5.5,
-        fontsize=8.8,
+        fontsize=8.2,
         bold=True,
     )
     qk.place_top_legend(fig, handles=handles, labels=[h.get_label() for h in handles], ncol=3, fontsize=8.8)
 
+    import matplotlib as mpl
+    mpl.rcParams["savefig.bbox"] = "standard"
     qk.export_figure(
         fig,
         OUT_DIR,

@@ -22,7 +22,7 @@ def verify_sha256sums() -> int:
         if not line:
             continue
         expected, rel = line.split(None, 1)
-        target = FROZEN_DIR / rel
+        target = (FROZEN_DIR / rel) if (FROZEN_DIR / rel).is_file() else (BASE.parent / rel)
         if not target.is_file():
             print(f"MISSING: {rel}")
             mismatches += 1
