@@ -2,26 +2,30 @@
   "stem": "fig3",
   "preset": "ieee_journal",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-19T14:06:59.195921+00:00",
+  "generated_utc": "2026-12-20T15:37:44.747711+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig3.pdf",
-      "sha256": "d158ff6471b09994954abb33cc0f1f901872e9109493caf34c5b01d154a3b205"
+      "sha256": "a1f809797aaa583fc1d2a3fec5a8186d118e2cdc366e2d1b1889a36cc611f10c"
     },
     "svg": {
       "file": "fig3.svg",
-      "sha256": "ca4ae9d97142bec017eb8760ded041feb2755ae1e88f0a16dea309f20430e973"
+      "sha256": "f415abdc170cda97fbb9d9af58428cd55bd3b52c09eeec5e83e551863cd779d4"
     },
     "png": {
       "file": "fig3.png",
-      "sha256": "fd7a98b211988ca12d9c8d88eeaa196edd3533604c151f8eedfdf32eae770eec"
+      "sha256": "09f25cf086fa85c9adecdef81a0890a6fbac3cf61abe36c8e2b59fc8387fef7f"
     }
   },
   "source_csvs": [
     {
       "path": "plot_data.csv",
       "sha256": "396913d44c07497bc52c05efc09552db6723acd2074db89ef4c1b0654d41758a"
+    },
+    {
+      "path": "stage3_runs.csv",
+      "sha256": "6c0a63a787ee3780381c5168c82b7be630b0721725bf0a6a8856565e5bf7f770"
     },
     {
       "path": "stage3_summary.csv",
@@ -32,5 +36,5 @@
       "sha256": "d6090f15b0b1f4b3c9c5feceaa08966a330551778fc33e6cf723baad6ae5e403"
     }
   ],
-  "notes": "Stage 2 (10-seed) and Stage 3 (5-seed cross-backbone) CLASH confirmation and hierarchical bootstrap contrasts."
+  "notes": "Stage 2 (10-seed) and Stage 3 (5-seed raw dots + mean/SD + hierarchical bootstrap contrasts)."
 }

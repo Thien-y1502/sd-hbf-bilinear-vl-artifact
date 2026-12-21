@@ -2,20 +2,20 @@
   "stem": "fig7",
   "preset": "ieee_journal",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-19T13:42:50.157557+00:00",
+  "generated_utc": "2026-12-20T15:37:55.737354+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig7.pdf",
-      "sha256": "7197ebad6806e2fd9653e63ea1205442b7f5ebc6d3404d51afbc248dc75bbbac"
+      "sha256": "ea05042e124ea7f731fb68d7ff5d953743888b37eedb84a46a0df695cb464f2d"
     },
     "svg": {
       "file": "fig7.svg",
-      "sha256": "a68f620790d6776c880ef1e4cfb8190dae0d71565c9aef60c00b8eceab109ce6"
+      "sha256": "99ac10af4adda84274c2a1cacf422a03b1a3ba6e3384ef8ca4c9fc2368475894"
     },
     "png": {
       "file": "fig7.png",
-      "sha256": "ee3db66504842adc18497c47fba3f4ec477defc93585f97b5906d0ad90bfe3e2"
+      "sha256": "2adec891792fc4e1a7d6ada0316cbaa3bb2f9d7ae175f13251c20dddab366287"
     }
   },
   "source_csvs": [
@@ -24,13 +24,21 @@
       "sha256": "a63344ec62aa01622e99c76aacd53ad9f733b8f6281c6e1006d205f2193133d7"
     },
     {
+      "path": "stage3_runs.csv",
+      "sha256": "6c0a63a787ee3780381c5168c82b7be630b0721725bf0a6a8856565e5bf7f770"
+    },
+    {
       "path": "stage3_summary.csv",
       "sha256": "899dc70cbbe5115201d29fc46825a473cb56a2ee6e73b40d1d3a41345873998b"
+    },
+    {
+      "path": "stage3_channel_probes_runs.csv",
+      "sha256": "8de7b7df363caf8f9477b1fb144445f24bf2f55516f44c58cf538b651b6b317f"
     },
     {
       "path": "stage3_channel_probes_summary.csv",
       "sha256": "20f45c4ebf9ff540585884256b36e1eb0eb887ecef3b966d6e5b0c9bcdbd1c61"
     }
   ],
-  "notes": "Stage 3 zero-shot ARO/Winoground transfer (filled=SigLIP, open=ViT-B/32) and Proposition 3 signed vs absolute odd-channel confirmation."
+  "notes": "Stage 3 zero-shot ARO/Winoground transfer with raw 5-seed overlays and Proposition 3 signed vs absolute odd-channel confirmation."
 }

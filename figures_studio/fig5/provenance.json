@@ -2,26 +2,30 @@
   "stem": "fig5",
   "preset": "ieee_journal",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-19T14:01:07.268770+00:00",
+  "generated_utc": "2026-12-20T15:37:50.214370+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig5.pdf",
-      "sha256": "de795f57f6f13af3ab94289d5cafe2224c90dc34890f93fccd2463d982686717"
+      "sha256": "07a1057ddd234f66db5f55cd3cf7aa84c5c88635fb62c8e2663370dc7e90da9d"
     },
     "svg": {
       "file": "fig5.svg",
-      "sha256": "4282b3f94a16cc85967b7087e562cb8f3a7bc9ace672a30c0b518ce61176103b"
+      "sha256": "b338fc31a9e0ca7fb2439c6fe393b799b05032c8ef4c26706df0212127001d78"
     },
     "png": {
       "file": "fig5.png",
-      "sha256": "de8faca09d07396d5f96689030b6f7a00022d7eec15c51e05259fa8642382077"
+      "sha256": "9e7b916ed28148d564b086a1c2193cdfc099a7713bc1abe6f4d27d928b00adb6"
     }
   },
   "source_csvs": [
     {
       "path": "plot_data.csv",
-      "sha256": "4308c7742ccc7c27eb16df4b1fb78429c7cfc98fc8812285ced2c6714553699d"
+      "sha256": "ae1e58df6f30eb27cfd01903bd23279557d8c450bf9b6db6f8f21dae4b14218a"
+    },
+    {
+      "path": "stage3_runs.csv",
+      "sha256": "6c0a63a787ee3780381c5168c82b7be630b0721725bf0a6a8856565e5bf7f770"
     },
     {
       "path": "stage3_summary.csv",
@@ -32,5 +36,5 @@
       "sha256": "d3da454f780832dc8e0e0dbf0a6d0602021982f53e320eb19cec4041e0190b67"
     }
   ],
-  "notes": "Parameter-AUROC Pareto landscape (Stage 2 + Stage 3) and RTX A2000 CUDA batch-256 head latency."
+  "notes": "Parameter-AUROC Pareto landscape with raw 5-seed overlays and RTX A2000 CUDA batch-256 median-to-P95 latency range."
 }

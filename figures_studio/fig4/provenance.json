@@ -2,20 +2,20 @@
   "stem": "fig4",
   "preset": "ieee_journal",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-13T16:15:36.883231+00:00",
+  "generated_utc": "2026-12-20T15:37:47.419577+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig4.pdf",
-      "sha256": "c1ba200ee7640f589a3193893350424835449a06710f60145b6498fbb6d3562e"
+      "sha256": "c1e49ea09177af3b82b9d6b253e522975476d258ba346957b9310de03baad333"
     },
     "svg": {
       "file": "fig4.svg",
-      "sha256": "0cb33c462135b2a861942eec30e679ee1254dacd93925d1e2e7f4502d2baf207"
+      "sha256": "b630a7eab9711419e056767202115b48d87d842b11b4cd7e2efb72f499f42718"
     },
     "png": {
       "file": "fig4.png",
-      "sha256": "2f1bcc645012ae1e3a84509857015a7cbb6c5e39739a68891881b7b40ef20050"
+      "sha256": "7253c36718678b4da6a0bdc70855fb46ed2b0f881ac24e97fbc5edb1a302f214"
     }
   },
   "source_csvs": [
@@ -25,12 +25,16 @@
     },
     {
       "path": "mechanism_diagnostics_phase1_5.csv",
-      "sha256": "0cbe4af126e849b24a19ac337154c23caa107383eab17daced4377309c358058"
+      "sha256": "9112892264867c5662d146f50778137f17be7549c6c9adae59b46a461a386de9"
+    },
+    {
+      "path": "stage3_channel_probes_runs.csv",
+      "sha256": "8de7b7df363caf8f9477b1fb144445f24bf2f55516f44c58cf538b651b6b317f"
     },
     {
       "path": "stage3_channel_probes_summary.csv",
       "sha256": "20f45c4ebf9ff540585884256b36e1eb0eb887ecef3b966d6e5b0c9bcdbd1c61"
     }
   ],
-  "notes": "Odd-channel coordinate probes (including Stage 3 signed vs abs probes) and image-centered paired odd-norm fraction."
+  "notes": "Odd-channel coordinate probes with raw 5-seed points and image-centered paired odd-norm fraction."
 }
